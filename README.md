@@ -2,7 +2,7 @@
 
 A closed-loop motor built from scratch: the motor, a built-in encoder, and its own driver board.
 
-**Status:** choosing the motor type. Nothing has been designed yet.
+**Status:** requirements agreed ([docs/requirements.md](docs/requirements.md)); magnetic design in progress. This is a simulation-only project.
 
 | Folder | Contents |
 | --- | --- |
