@@ -14,7 +14,7 @@ Figures marked * are estimates.
 |---|---|
 | Type | Brushless outrunner, 12 slots and 14 magnets |
 | Size | 60 mm across, 58 mm long, plus 12 mm of shaft |
-| Weight | About 435 g without electronic parts* |
+| Weight | About 440 g without electronic parts* |
 | Torque | 0.33 Nm continuous standing alone, 0.52 Nm when mounted on metal (target 0.3 to 0.5 Nm) |
 | Supply | 24 V |
 | Top speed | About 2900 rpm with no load* |
@@ -31,6 +31,7 @@ One round board on the back of the motor.
 | Processor | STM32G431 |
 | Power stage | Three-phase driver with current sensing, 24 V, 8 A peak* |
 | Control | Closed-loop torque, speed and position (field-oriented control) |
+| Repair | The board can be swapped with a screwdriver, without soldering |
 
 ## Software
 

@@ -152,5 +152,5 @@ PLACE["J7"] = (-10.9, -13.9, 135)
 LATE += [("GND", "B", [(3.9, 5.4), (4.9, 5.4), (4.9, 6.4), (3.9, 6.4)], 3, True)]      # closes a thin gap beside R201
 SHOW = set()
 SEVERITY = {"silk_edge_clearance": "ignore", "silk_over_copper": "ignore", "silk_overlap": "ignore"}    # printing only
-TEXT = [("+", *local(21.2, -3.4), 1.4, "B"), ("-", *local(18.4, -7.9), 1.4, "B"), ("DIY Motor rev 1", 2, 17.6, .9, "B")]
+TEXT = [("+", *local(21.2, -3.4), 1.4, "B"), ("-", *local(18.4, -7.9), 1.4, "B"), ("DIY Motor rev 1", 4.6, 17.6, .9, "B")]
 TEXT += [(t, PLACE["TP%d" % (i + 1)][0], PLACE["TP%d" % (i + 1)][1] - 1.15, .6, "B") for i, t in enumerate(("3V3", "GND", "DIO", "CLK", "RST", "TX", "RX"))]

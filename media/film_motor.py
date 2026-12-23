@@ -60,7 +60,7 @@ class Studio:
         self.pl.set_background(BG)
         self.actors = {}
         folder = ROOT / "cad/out" / ("cut" if cut else "")
-        real = [k for k in BOARD if (folder / f"Board-{k}.stl").exists()]          # made by cad/board_fit.py
+        real = [k for k in BOARD if (folder / f"Board-{k}.stl").exists() and pv.read(folder / f"Board-{k}.stl").n_cells]     # made by cad/board_fit.py
         for k in real:
             m = pv.read(folder / f"Board-{k}.stl").clean(lines_to_points=False, polys_to_lines=False, strips_to_polys=False).compute_normals(feature_angle=35, split_vertices=True, consistent_normals=False)
             self.actors["Board" if k == "pcb" else "Board-" + k] = (self.pl.add_mesh(
@@ -217,9 +217,9 @@ def swap(st, t):
     """A burnt board comes off without soldering."""
     k = [ease((t - a) / .16) for a, *_ in SWAP]
     back = 1 - k[3]
-    ex = dict(Cover_screws=-150 * k[0], Cover=-120 * k[0], Board_screws=-85 * k[1] * back, Wire_screws=-85 * k[1] * back,
+    ex = dict(Cover_screws=-118 * k[0], Cover=-92 * k[0], Board_screws=-85 * k[1] * back, Wire_screws=-85 * k[1] * back,
               Supply_wire_ends=-68 * k[1] * back, Board=-46 * k[2] * back)
-    im = st.shot(-90 - 14 * t, -34, 420, look=(0, 0, -28), up=(1, 0, 0), explode=ex, shift=(.24, 0))
+    im = st.shot(-90 - 14 * t, -34, 420, look=(0, 0, -28), up=(1, 0, 0), explode=ex, shift=(.13, 0))
     d = ImageDraw.Draw(im)
     heading(d, "Easy to repair", "A burnt board swaps without soldering")
     for i, (a, big, small) in enumerate(SWAP):

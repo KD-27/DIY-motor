@@ -114,7 +114,7 @@ def main(test=False):
         else:
             t = (i - n[0] - n[1]) / (n[2] - 1)
             p = Image.open(shots[i])
-            im.paste(p, (W // 2 - p.width // 2 + 210, 30), p)
+            im.paste(p, (W // 2 - p.width // 2 + 300, 30), p)
             back = t > .52
             a = ease((t - .55) / .1) if back else 1 - ease((t - .42) / .08)
             title, rows = (("The cover side", ["Six transistors", "Driver chip", "Plugs and wires"]) if back else
