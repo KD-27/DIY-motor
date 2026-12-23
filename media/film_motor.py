@@ -1,9 +1,9 @@
-"""Films the 3D motor: title, specification, exploded view, assembly and cutaway.
+"""Films the 3D motor: title, specification, exploded view, assembly, cutaway and swapping the board.
 
     python media/film_motor.py            all scenes, into media/footage/
     python media/film_motor.py --test     one still per scene, into media/footage/test/
 
-Run cad/motor.py first. Needs pyvista, pillow and ffmpeg.
+Run cad/motor.py and cad/board_fit.py first. Needs pyvista, pillow and ffmpeg.
 """
 import json
 import math
@@ -25,7 +25,8 @@ BG, INK, GREY, COPPER = "#f4f0ea", "#222222", "#8a857c", "#b06834"
 EXPLODE = dict(Cover_screws=-122, Cover=-108, Board_screws=-98, Board=-85, Encoder_chip=-85, Encoder_magnet=-60,
                Encoder_magnet_holder=-52, Clip=-44, Bearing_back=-36, Spring_washer=-27, Base=0, Core=42,
                Insulation=42, Coils=42, Bearing_front=66, Magnets_N=92, Magnets_S=92, Rotor_ring=118, Bell=140,
-               Shaft=205)
+               Shaft=205, Supply_wire_ends=-104, Wire_screws=-98)
+BOARD = dict(pcb="#1f5c3a", chips="#232427", tan="#a8835f", cans="#b9bbbd", white="#e9e4da", metal="#c9cbcd")     # its parts, by colour
 LABELS = [  # part, name, note, above the motor?
     ("Cover", "Cover", "also the mounting face", False),
     ("Board", "Driver board", "encoder chip in the middle", True),
@@ -39,7 +40,7 @@ LABELS = [  # part, name, note, above the motor?
     ("Shaft", "Shaft", "6 mm", True)]
 SPECS = [("60 mm", "outside diameter"), ("0.33 Nm", "continuous torque, no heatsink, simulated"),
          ("0.52 Nm", "when mounted on metal, simulated"), ("24 V", "about 2900 rpm with no load"),
-         ("435 g", "weight, calculated without the electronics"), ("Built-in encoder", "always knows the shaft angle"),
+         ("440 g", "weight, calculated without the electronics"), ("Built-in encoder", "always knows the shaft angle"),
          ("Closed loop", "torque, speed and position")]
 
 
@@ -58,7 +59,15 @@ class Studio:
         self.pl = pv.Plotter(off_screen=True, window_size=(W, H), lighting="none")
         self.pl.set_background(BG)
         self.actors = {}
+        folder = ROOT / "cad/out" / ("cut" if cut else "")
+        real = [k for k in BOARD if (folder / f"Board-{k}.stl").exists()]          # made by cad/board_fit.py
+        for k in real:
+            m = pv.read(folder / f"Board-{k}.stl").clean(lines_to_points=False, polys_to_lines=False, strips_to_polys=False).compute_normals(feature_angle=35, split_vertices=True, consistent_normals=False)
+            self.actors["Board" if k == "pcb" else "Board-" + k] = (self.pl.add_mesh(
+                m, color=BOARD[k], smooth_shading=True, ambient=0.22, diffuse=0.8, specular=0.2, specular_power=22), False)
         for p in json.loads((ROOT / "cad/parts.json").read_text()):
+            if real and p["name"] in ("Board", "Encoder_chip"):
+                continue
             f = ROOT / "cad/out" / ("cut" if cut else "") / f"{p['name']}.stl"
             if not f.exists():
                 continue
@@ -84,7 +93,7 @@ class Studio:
         cam.view_angle = 24
         cam.SetWindowCenter(-2 * shift[0] * H / W, -2 * shift[1])
         for n, (act, turns) in self.actors.items():
-            act.SetPosition(0, 0, (explode or {}).get(n, 0))
+            act.SetPosition(0, 0, (explode or {}).get(n.split("-")[0], 0))
             act.SetOrientation(0, 0, spin if turns else 0)
         self.pl.reset_camera_clipping_range()
         self.pl.render()
@@ -186,7 +195,7 @@ CUT = [("Air gap", "0.7 mm between core and magnets", (24.65, 0, 19.0), (1450, 4
        ("Coils", "0.87 mm copper wire", (20.5, 0, 26.6), (1450, 255)),
        ("Bearing", "holds the shaft true", (0, -5.0, 25.0), (210, 330)),
        ("Encoder magnet", "1 mm from the chip that reads it", (0, -2.0, -4.4), (130, 700)),
-       ("Driver board", "circuit comes next, in KiCad", (17.0, 0, -8.5), (1450, 760))]
+       ("Driver board", "reads the encoder, drives the coils", (17.0, 0, -8.5), (1450, 760))]
 
 
 def cutaway(st, t):
@@ -200,7 +209,29 @@ def cutaway(st, t):
     return im
 
 
-SCENES = dict(title=(title, 5), specs=(specs, 10), exploded=(exploded, 9), assembly=(assembly, 6), cutaway=(cutaway, 8))
+SWAP = [(.10, "1. Take off the cover", "four screws"), (.32, "2. Undo nine small screws", "they also hold the five power wires"),
+        (.54, "3. Slide the board out", "unplug two small plugs"), (.76, "4. Fit a new one", "then set the encoder's zero again")]
+
+
+def swap(st, t):
+    """A burnt board comes off without soldering."""
+    k = [ease((t - a) / .16) for a, *_ in SWAP]
+    back = 1 - k[3]
+    ex = dict(Cover_screws=-150 * k[0], Cover=-120 * k[0], Board_screws=-85 * k[1] * back, Wire_screws=-85 * k[1] * back,
+              Supply_wire_ends=-68 * k[1] * back, Board=-46 * k[2] * back)
+    im = st.shot(-90 - 14 * t, -34, 420, look=(0, 0, -28), up=(1, 0, 0), explode=ex, shift=(.24, 0))
+    d = ImageDraw.Draw(im)
+    heading(d, "Easy to repair", "A burnt board swaps without soldering")
+    for i, (a, big, small) in enumerate(SWAP):
+        f = blend(ease((t - a) / .06))
+        if t > a:
+            d.text((92, 300 + i * 130), big, font=font(36, True), fill=f(COPPER))
+            d.text((94, 350 + i * 130), small, font=font(25), fill=f(GREY))
+    return im
+
+
+SCENES = dict(title=(title, 5), specs=(specs, 10), exploded=(exploded, 9), assembly=(assembly, 6), cutaway=(cutaway, 8),
+              swap=(swap, 8))
 
 
 def film(job):

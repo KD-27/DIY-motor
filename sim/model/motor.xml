@@ -25,10 +25,15 @@
     <mesh name="Rotor_ring" file="Rotor_ring.stl" scale="0.001 0.001 0.001"/>
     <mesh name="Bell" file="Bell.stl" scale="0.001 0.001 0.001"/>
     <mesh name="Shaft" file="Shaft.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Wire_posts" file="Wire_posts.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Post_threads" file="Post_threads.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Motor_wire_ends" file="Motor_wire_ends.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Supply_wire_ends" file="Supply_wire_ends.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Wire_screws" file="Wire_screws.stl" scale="0.001 0.001 0.001"/>
   </asset>
   <worldbody>
     <body name="motor">
-      <inertial pos="-6.11361e-05 -2.61171e-05 0.00916318" mass="0.280378" fullinertia="0.000101768 0.000101418 0.000107759 1.84883e-07 -3.43911e-07 -1.47596e-07"/>
+      <inertial pos="2.135e-05 -1.38169e-06 0.00889912" mass="0.28525" fullinertia="0.000103554 0.000103534 0.0001093 1.01513e-07 2.09913e-08 -6.41838e-09"/>
         <geom name="Cover" mesh="Cover" rgba="0.3 0.31 0.33 1"/>
         <geom name="Cover_screws" mesh="Cover_screws" rgba="0.2 0.21 0.23 1"/>
         <geom name="Board" mesh="Board" rgba="0.1 0.36 0.22 1"/>
@@ -52,6 +57,11 @@
         <geom name="Bearing_back" mesh="Bearing_back" rgba="0.78 0.79 0.8 1"/>
         <geom name="Spring_washer" mesh="Spring_washer" rgba="0.2 0.21 0.23 1"/>
         <geom name="Bearing_front" mesh="Bearing_front" rgba="0.78 0.79 0.8 1"/>
+        <geom name="Wire_posts" mesh="Wire_posts" rgba="0.93 0.9 0.82 1"/>
+        <geom name="Post_threads" mesh="Post_threads" rgba="0.8 0.66 0.3 1"/>
+        <geom name="Motor_wire_ends" mesh="Motor_wire_ends" rgba="0.69 0.41 0.2 1"/>
+        <geom name="Supply_wire_ends" mesh="Supply_wire_ends" rgba="0.69 0.41 0.2 1"/>
+        <geom name="Wire_screws" mesh="Wire_screws" rgba="0.78 0.79 0.8 1"/>
       <body name="rotor">
         <joint name="shaft" type="hinge" axis="0 0 1"/>
         <inertial pos="-4.26848e-06 -2.36178e-06 0.0208455" mass="0.154335" fullinertia="6.37678e-05 6.3767e-05 0.000103718 1.68351e-12 1.10325e-08 5.88837e-09"/>

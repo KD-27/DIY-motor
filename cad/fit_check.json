@@ -25,10 +25,10 @@
   "mass_g": {
     "Cover": 29.82,
     "Cover_screws": 2.66,
-    "Board": 6.24,
+    "Board": 6.18,
     "Encoder_chip": 0.03,
     "Board_screws": 0.96,
-    "Base": 62.37,
+    "Base": 61.87,
     "Core": 117.61,
     "Insulation": 1.34,
     "Coils": 54.34,
@@ -42,7 +42,12 @@
     "Magnets_S": 19.71,
     "Rotor_ring": 81.54,
     "Bell": 19.64,
-    "Shaft": 11.69
+    "Shaft": 11.69,
+    "Wire_posts": 0.97,
+    "Post_threads": 0.98,
+    "Motor_wire_ends": 1.29,
+    "Supply_wire_ends": 0.86,
+    "Wire_screws": 1.32
   },
-  "total_mass_g": 434.7
+  "total_mass_g": 439.6
 }

@@ -1,0 +1,20 @@
+{
+ "paths_mohm": {
+  "phase A, upper transistor to wire": 0.35,
+  "phase A, lower transistor to wire": 0.2,
+  "phase A, lower transistor to resistor": 0.15,
+  "phase A, supply + to upper transistor": 2.1,
+  "phase A, resistor to supply -": 1.0,
+  "phase B, upper transistor to wire": 0.22,
+  "phase B, lower transistor to wire": 0.18,
+  "phase B, lower transistor to resistor": 0.17,
+  "phase B, supply + to upper transistor": 0.9,
+  "phase B, resistor to supply -": 1.11,
+  "phase C, upper transistor to wire": 0.37,
+  "phase C, lower transistor to wire": 0.23,
+  "phase C, lower transistor to resistor": 0.17,
+  "phase C, supply + to upper transistor": 1.98,
+  "phase C, resistor to supply -": 1.45
+ },
+ "total_W_at_8A": 0.09
+}
