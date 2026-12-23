@@ -1,0 +1,48 @@
+{
+  "outside_mm": {
+    "diameter": 60.0,
+    "length_without_shaft": 58.0,
+    "shaft_length_out": 12
+  },
+  "invalid_shapes": [],
+  "overlaps_mm3": {},
+  "clearances_mm": {
+    "air gap (core to magnets)": 0.7,
+    "coil to next coil": 0.229,
+    "coil to core": 0.219,
+    "turn to turn, smallest": 0.002,
+    "coil to bell": 3.522,
+    "coil to base": 3.151,
+    "coil to magnets": 2.4,
+    "rotor ring to base": 1.0,
+    "bell to base": 1.8,
+    "encoder magnet to chip": 1.0,
+    "magnet holder to base": 2.001,
+    "clip to base": 1.7,
+    "board to cover": 4.7
+  },
+  "wire_length_per_phase_m": 2.852141098857166,
+  "mass_g": {
+    "Cover": 29.82,
+    "Cover_screws": 2.66,
+    "Board": 6.24,
+    "Encoder_chip": 0.03,
+    "Board_screws": 0.96,
+    "Base": 62.37,
+    "Core": 117.61,
+    "Insulation": 1.34,
+    "Coils": 54.34,
+    "Bearing_back": 2.47,
+    "Spring_washer": 0.07,
+    "Bearing_front": 2.47,
+    "Clip": 0.1,
+    "Encoder_magnet_holder": 1.41,
+    "Encoder_magnet": 0.53,
+    "Magnets_N": 19.71,
+    "Magnets_S": 19.71,
+    "Rotor_ring": 81.54,
+    "Bell": 19.64,
+    "Shaft": 11.69
+  },
+  "total_mass_g": 434.7
+}

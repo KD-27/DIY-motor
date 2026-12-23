@@ -13,7 +13,8 @@ Figures marked * are estimates.
 | Item | Specification |
 |---|---|
 | Type | Brushless outrunner, 12 slots and 14 magnets |
-| Outside diameter | 60 mm |
+| Size | 60 mm across, 58 mm long, plus 12 mm of shaft |
+| Weight | About 435 g without electronic parts* |
 | Torque | 0.33 Nm continuous standing alone, 0.52 Nm when mounted on metal (target 0.3 to 0.5 Nm) |
 | Supply | 24 V |
 | Top speed | About 2900 rpm with no load* |
