@@ -31,6 +31,10 @@
 #define W_SPEED 220.0f                            /* 35 Hz */
 #define W_POSITION 45.0f                          /* 7 Hz */
 
+#ifndef LOAD_SHARE
+#define LOAD_SHARE 0.7f
+#endif
+
 #define T (1.0f / MOTOR_HZ)
 #define PI 3.14159265f
 #define TAU 6.28318531f
@@ -198,7 +202,7 @@ static float outer(motor_t *m)
     float push = m->inertia * (m->speed_cmd - before) / dt;                  /* torque the planned change needs */
     if (m->mode == MODE_POSITION) push = 0;       /* noise in the position would shake it */
     float e = m->speed_cmd - m->speed, k = m->inertia * W_SPEED;
-    want = push + k * e + m->int_speed;
+    want = push + k * e + m->int_speed - LOAD_SHARE * m->inertia * m->push;       /* cancels most of the load at once; the sum does the rest */
     float got = clampf(want, lo, hi);
     if (got == want || e * want < 0) m->int_speed += k * W_SPEED / 5 * dt * e;
     m->int_speed = clampf(m->int_speed, -most, most);

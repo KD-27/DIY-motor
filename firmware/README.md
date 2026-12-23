@@ -37,6 +37,7 @@ Crossed motor wires are found and corrected in the same step, so their order doe
 | 2 | Speed | rad/s |
 | 3 | Position | rad |
 | 4 | Calibrate | none |
+| 10 | Set the inertia of rotor and load together. Only while off, and lost when power goes. | kg·m² |
 
 Repeat the command at least 4 times a second. If commands stop, the motor lets go. The motor reports its state 100 times a second on `0x101`; `control/commands.h` lists the bytes.
 

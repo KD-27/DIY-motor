@@ -123,6 +123,7 @@ class Motor:
         self.inertia = float(self.m.dof_M0[0])
         self.s.inertia = self.inertia
         self.R = R80 * (1 + .00393 * (winding_C - 80)) + R_FET + SHUNT
+        self.dead = DEAD
         self.volts, self.v, self.absorbs = volts, volts, absorbs
         self.ia = self.ib = 0.                                 # winding currents in the two fixed directions
         self.duty, self.on = (0., 0., 0.), 0
@@ -191,7 +192,7 @@ class Motor:
             c, s = math.cos(t), math.sin(t)
             i = (self.ia, -.5 * self.ia + s3 * self.ib, -.5 * self.ia - s3 * self.ib)
             if on:                                             # switching pause: each wire loses a little voltage against its current
-                u = [self.v * (d[k] - DEAD * F_PWM * max(-1., min(1., i[k] / .2))) for k in range(3)]
+                u = [self.v * (d[k] - self.dead * F_PWM * max(-1., min(1., i[k] / .2))) for k in range(3)]
             elif max(map(abs, i)) > .01:                       # all off: current dies through the diodes
                 u = [-self.v / 2 * max(-1., min(1., i[k] / .5)) for k in range(3)]
             else:
@@ -255,6 +256,11 @@ class Motor:
 
     def position(self, v):
         return self.lib.host_position(ct.byref(self.s), v)
+
+    @staticmethod
+    def drag_at(w):
+        a, b = drag()
+        return a + b * w
 
     def off(self):
         self.lib.host_off(ct.byref(self.s))
