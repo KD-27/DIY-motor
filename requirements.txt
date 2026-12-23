@@ -1,0 +1,7 @@
+# For the simulation and the firmware tests
+numpy
+mujoco>=3.3
+matplotlib
+ziglang
+unicorn==2.1.4
+pyelftools

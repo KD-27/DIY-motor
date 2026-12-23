@@ -97,18 +97,18 @@ Sources: [thyssenkrupp powercore 020-130Y320](https://www.thyssenkrupp-steel.com
 
 | Test | Result |
 |---|---|
-| Torque step to 0.33 Nm | Reached in 0.3 ms |
-| Speed step to 1910 rpm | 65 ms, 0.4% overshoot |
+| Torque step to 0.33 Nm | 90% reached in 0.3 ms |
+| Speed step to 1910 rpm | 65 ms, 0.5% overshoot |
 | Quarter turn | 121 ms to within 1°, 0.2° overshoot |
-| Sudden 0.3 Nm load at 1910 rpm | Slows by 89 rpm, back in 13 ms |
-| Sudden 0.3 Nm load while holding position | Pushed 4.7°, back in 45 ms |
+| Sudden 0.3 Nm load at 1910 rpm | Slows by 90 rpm, back in 13 ms |
+| Sudden 0.3 Nm load while holding position | Pushed 4.6°, back in 46 ms |
 | Lifting 200 g on a 100 mm arm by half a turn | 130 ms, no overshoot |
 
 **Sensor errors.** Eight simulated motors each got their own random errors. All of them calibrated themselves and ran:
 
 | Error | Worst of 8 motors |
 |---|---|
-| Torque | 3.1% low |
+| Torque | 2.7% low |
 | Speed | 0.8 rpm off on average, 8.8 rpm ripple, at 955 rpm |
 | Position | 0.32° |
 
@@ -118,8 +118,8 @@ Motors with four times these errors still ran: torque was up to 9% off and posit
 
 | | Magnetic design | Closed loop |
 |---|---|---|
-| Torque at 5 A | 0.327 Nm | 0.325 Nm |
-| Torque at 8 A | 0.522 Nm | 0.526 Nm |
+| Torque at 5 A | 0.327 Nm | 0.326 Nm |
+| Torque at 8 A | 0.522 Nm | 0.524 Nm |
 | Top speed, no load | 2880 rpm | 2840 rpm |
 | Top speed at 5 A | 2750 rpm | 2660 rpm |
 | Top speed at 8 A | 2660 rpm | 2560 rpm |

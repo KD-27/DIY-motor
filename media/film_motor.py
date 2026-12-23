@@ -210,7 +210,7 @@ def cutaway(st, t):
 
 
 SWAP = [(.10, "1. Take off the cover", "four screws"), (.32, "2. Undo nine small screws", "they also hold the five power wires"),
-        (.54, "3. Slide the board out", "unplug two small plugs"), (.76, "4. Fit a new one", "then set the encoder's zero again")]
+        (.54, "3. Slide the board out", "unplug two small plugs"), (.76, "4. Fit a new one", "it finds the encoder's zero by itself")]
 
 
 def swap(st, t):
@@ -234,6 +234,22 @@ SCENES = dict(title=(title, 5), specs=(specs, 10), exploded=(exploded, 9), assem
               swap=(swap, 8))
 
 
+def ffmpeg():
+    return shutil.which("ffmpeg") or "C:/ffmpeg/ffmpeg-8.1.1-full_build/bin/ffmpeg.exe"
+
+
+def write(name, frames):
+    """Save the frames as a clip."""
+    p = subprocess.Popen([ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                          "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(OUT / f"{name}.mp4")],
+                         stdin=subprocess.PIPE)
+    for im in frames:
+        p.stdin.write(im.tobytes())
+    p.stdin.close()
+    if p.wait():
+        raise RuntimeError(f"ffmpeg failed on {name}")
+
+
 def film(job):
     name, test = job
     draw, secs = SCENES[name]
@@ -242,16 +258,8 @@ def film(job):
         (OUT / "test").mkdir(parents=True, exist_ok=True)
         draw(st, 0.9 if name != "assembly" else 0.35).save(OUT / f"test/{name}.png")
         return name
-    ff = shutil.which("ffmpeg") or "C:/ffmpeg/ffmpeg-8.1.1-full_build/bin/ffmpeg.exe"
-    p = subprocess.Popen([ff, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                          "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(OUT / f"{name}.mp4")],
-                         stdin=subprocess.PIPE)
     n = secs * FPS
-    for i in range(n):
-        p.stdin.write(draw(st, i / (n - 1)).tobytes())
-    p.stdin.close()
-    if p.wait():
-        raise RuntimeError(f"ffmpeg failed on {name}")
+    write(name, (draw(st, i / (n - 1)) for i in range(n)))
     return name
 
 

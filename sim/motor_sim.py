@@ -99,7 +99,11 @@ class Motor:
         spec = mujoco.MjSpec.from_file(str(ROOT / "sim/model/motor.xml"))
         spec.option.timestep = T
         rotor = spec.body("rotor")
-        if not visual:
+        if visual:
+            spec.add_texture(name="sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_FLAT, rgb1=[.957, .941, .918], rgb2=[.957, .941, .918], width=64, height=384)
+            for p, k in (((.3, -.6, .5), .6), ((-.4, -.5, .1), .35)):
+                spec.worldbody.add_light(pos=p, dir=[-x for x in p], diffuse=[k] * 3, specular=[.2] * 3, castshadow=False)
+        else:
             for g in list(spec.geoms):
                 spec.delete(g)
             for g in list(spec.meshes):
@@ -293,4 +297,4 @@ def ready(**k):
         part.replace(store)
     except OSError:                                            # another process has just saved the same result
         part.unlink()
-    return m
+    return ready(**k)                                          # start from the saved copy, so a first run gives the same numbers as later ones
