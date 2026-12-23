@@ -1,6 +1,6 @@
-# DIY Motor: Specification v0.1
+# DIY Motor: Specification v1.0
 
-**Status:** draft, waiting for approval. Simulation project: nothing will be built.
+**Status:** approved 23 December 2026. Simulation project: nothing will be built.
 
 ## Goal
 
@@ -44,7 +44,7 @@ One round board on the back of the motor.
 
 | # | Milestone | Done when |
 |---|---|---|
-| 0 | Specs agreed | SPEC.md approved |
+| 0 | Specs agreed | Done |
 | 1 | Magnetic design | Simulated torque reaches 0.3 to 0.5 Nm, with losses and heat checked |
 | 2 | Motor in FreeCAD | All parts modelled and fit together, weight and inertia exported for the simulation |
 | 3 | Driver and encoder board | Passes KiCad's electrical and layout checks, plus a design review and heat calculations |

@@ -7,7 +7,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 | # | Milestone | Status | Started | Finished |
 |---|---|---|---|---|
-| 0 | Specs agreed | Waiting for approval | 2026-12-23 | |
+| 0 | Specs agreed | Done | 2026-12-23 | 2026-12-23 |
 | 1 | Magnetic design | In progress | 2026-12-23 | |
 | 2 | Motor in FreeCAD | Not started | | |
 | 3 | Driver and encoder board | Not started | | |
@@ -24,4 +24,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## Log
 
-- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation.
+- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation. Specification approved. Milestone 0 finished.
