@@ -14,9 +14,9 @@ Figures marked * are estimates.
 |---|---|
 | Type | Brushless outrunner, 12 slots and 14 magnets |
 | Outside diameter | 60 mm |
-| Torque | 0.3 to 0.5 Nm continuous |
+| Torque | 0.33 Nm continuous standing alone, 0.52 Nm when mounted on metal (target 0.3 to 0.5 Nm) |
 | Supply | 24 V |
-| Top speed | About 3000 rpm with no load* |
+| Top speed | About 2900 rpm with no load* |
 | Core | Our own laminated steel design |
 | Manufacturing | Not limited by cost or tools, because it is simulated only |
 
@@ -50,7 +50,7 @@ One round board on the back of the motor.
 | 3 | Driver and encoder board | Passes KiCad's electrical and layout checks, plus a design review and heat calculations |
 | 4 | Control firmware | Compiles for the board, and its control code passes tests on a computer |
 | 5 | Closed loop in simulation | Holds torque, speed and position targets in MuJoCo, with encoder and current sensor errors included |
-| 6 | Version 1 release | Guide and demo video |
+| 6 | Version 1 release | Guide, and a film like DIY Drone's ([plan](media/README.md)) |
 
 ## Not in version 1
 
