@@ -1,0 +1,30 @@
+name: Firmware
+on:
+  push:
+    paths: ["firmware/**", "sim/**", "pcb/driver/design.py", "pcb/driver/sense.json", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install compiler and simulator
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi
+          pip install -q numpy "mujoco>=3.3" unicorn==2.1.4 pyelftools
+      - name: Compile for the STM32G431
+        run: sh firmware/build.sh
+      - name: Test
+        run: python firmware/tests/run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diy-motor-firmware
+          path: |
+            firmware/build/diy-motor.elf
+            firmware/build/diy-motor.bin
