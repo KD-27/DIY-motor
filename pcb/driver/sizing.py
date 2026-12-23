@@ -27,7 +27,7 @@ out["current_sensing"] = dict(range_A=round(rng, 1), step_mA=round(VREF / 4096 /
 RON = 9.9e-3 * 1.6             # CSD18543Q3A worst case, times 1.6 for a hot transistor (assumed)
 QRR, QOSS, QG, DEAD, VSD = 37e-9, 24e-9, 14.5e-9, 100e-9, 1.0
 T_EDGE = 40e-9                 # voltage and current overlap at each edge, slow gate drive (assumed)
-C_LINK = 8 * 10e-6 * 0.55 + 3 * 47e-6      # ceramics keep about 55% at 24 V (assumed)
+C_LINK = 9 * 10e-6 * 0.55 + 3 * 47e-6      # ceramics keep about 55% at 24 V (assumed)
 
 
 def inverter(ipk, rpm):
@@ -74,7 +74,7 @@ out["supply_3v3"] = dict(volts=round(VO, 2), low=round(.747 * (1 + 33 * .99 / 10
 
 # --- How the ripple current splits between ceramic and hybrid capacitors, at twice the PWM frequency
 w = 2 * math.pi * 2 * F
-zc, zh = 1 / (1j * w * 8 * 10e-6 * .55), 0.060 / 3 + 1 / (1j * w * 3 * 47e-6)
+zc, zh = 1 / (1j * w * 9 * 10e-6 * .55), 0.060 / 3 + 1 / (1j * w * 3 * 47e-6)
 out["hybrid_capacitors"] = dict(ripple_A_each_at_8A=round(out["8 A, 2000 rpm"]["link_ripple_A_rms"] * abs(zc / (zc + zh)) / 3, 2), limit_A_each=0.9)
 
 # --- Crystal: the processor starts it reliably below 1.5 mA/V

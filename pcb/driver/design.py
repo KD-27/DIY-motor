@@ -27,7 +27,7 @@ b.symbol("DRV8323RS", "6 VM power_in, 7 VDRAIN input, 47 VIN power_in, 48 nSHDN 
 b.symbol("CSD18543Q3A", "4 G input", "5 D passive, 1 S passive, 2 S2 passive, 3 S3 passive")
 b.symbol("PESD2CAN", "1 IO1 passive, 2 IO2 passive", "3 GND passive")
 
-WIRE = "Connector_Wire:SolderWire-1.5sqmm_1x01_D1.7mm_OD3.9mm"
+WIRE = "MountingHole:MountingHole_2.2mm_M2_Pad_TopBottom"      # a ring terminal under an M2 screw, so the board swaps without soldering
 R5, C5, C8, C12, C1210 = "Resistor_SMD:R_0402_1005Metric", "0402_1005Metric", "0805_2012Metric", "1206_3216Metric", "1210_3225Metric"
 
 # --- Supply input ---------------------------------------------------------
@@ -39,13 +39,14 @@ for i in (1, 2, 3):
     b.add("C%d" % i, "Device:C_Polarized", "Capacitor_SMD:CP_Elec_6.3x5.8", "47uF 35V hybrid", {"1": "VBUS", "2": "GND"}, "", g, "EEHZC1V470P")
 for i in range(4, 12):
     b.c("C%d" % i, "10uF 50V X7R", "VBUS", "GND", "", g, C1210)
+b.c("C37", "10uF 50V X7R", "VBUS", "GND", "", g, C1210)                  # three ceramics for each phase
 b.r("R1", "100k 1%", "VBUS", "VBUS_SENSE", "", g)
 b.r("R2", "10k 1%", "VBUS_SENSE", "GND", "", g)
 b.c("C12", "100nF 16V", "VBUS_SENSE", "GND", "", g)
 
 # --- Driver chip and its 3.3 V supply -------------------------------------
 g = "Transistor driver with current amplifiers and 3.3 V supply"
-b.add("U1", "own:DRV8323RS", "Package_DFN_QFN:Texas_RGZ0048A_VQFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias", "DRV8323RS", {
+b.add("U1", "own:DRV8323RS", "Package_DFN_QFN:Texas_RGZ0048A_VQFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm", "DRV8323RS", {
     "VM": "VBUS", "VDRAIN": "VBUS", "VIN": "VBUS", "nSHDN": "SHDN", "SW": "SW", "CB": "CB", "FB": "FB", "CPH": "CPH", "CPL": "CPL", "VCP": "VCP", "DVDD": "DVDD", "VREF": "3V3A",
     "ENABLE": "DRV_EN", "CAL": "GND", "nFAULT": "FAULT", "nSCS": "DRV_CS", "SCLK": "DRV_SCK", "SDI": "DRV_MOSI", "SDO": "DRV_MISO", "NC": None, "AGND": "GND", "BGND": "GND", "DGND": "GND", "PGND": "GND", "PAD": "GND",
     **{"IN%s%s" % (s, p): "IN%s%s" % (s, p) for s in "HL" for p in "ABC"}, **{"G%s%s" % (s, p): "G%s%s" % (s, p) for s in "HL" for p in "ABC"},
@@ -128,7 +129,7 @@ g = "Temperature"
 b.add("TH1", "Device:Thermistor_NTC", "Resistor_SMD:R_0402_1005Metric", "10k NTC, by transistors", {"1": "T_BOARD", "2": "GND"}, "", g, "NCP15XH103F03RC")
 b.r("R14", "10k 1%", "3V3A", "T_BOARD", "", g)
 b.c("C35", "100nF 16V", "T_BOARD", "GND", "", g)
-b.add("J7", "Connector_Generic:Conn_01x02", "Connector_Wire:SolderWire-0.1sqmm_1x02_P3.6mm_D0.4mm_OD1mm", "Winding NTC", {"1": "T_MOTOR", "2": "GND"}, "", g)
+b.add("J7", "Connector_Generic:Conn_01x02", "Connector_JST:JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal", "Winding NTC", {"1": "T_MOTOR", "2": "GND"}, "", g, "SM02B-SRSS-TB")
 b.r("R15", "10k 1%", "3V3A", "T_MOTOR", "", g)
 b.c("C36", "100nF 16V", "T_MOTOR", "GND", "", g)
 g = "Programming pads and screw holes"

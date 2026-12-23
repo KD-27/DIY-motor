@@ -25,7 +25,7 @@
   "shunts_W": 0.24,
   "gate_drive_W": 0.13,
   "link_ripple_A_rms": 3.4,
-  "link_ripple_V_pp": 0.13,
+  "link_ripple_V_pp": 0.12,
   "single_chip_driver_conduction_W": 4.56
  },
  "gate_supply": {
@@ -41,7 +41,7 @@
   "inductor_peak_A": 0.24
  },
  "hybrid_capacitors": {
-  "ripple_A_each_at_8A": 0.82,
+  "ripple_A_each_at_8A": 0.79,
   "limit_A_each": 0.9
  },
  "crystal_gm_mA_per_V": {

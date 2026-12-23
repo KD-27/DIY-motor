@@ -8,7 +8,7 @@ The whole motor, drawn in FreeCAD by a script. Its core, magnet and winding size
 |---|---|
 | Diameter | 60 mm |
 | Length | 58 mm, plus 12 mm of shaft |
-| Weight | 435 g, calculated, without electronic parts |
+| Weight | 440 g, calculated, without electronic parts |
 | Shaft | 6 mm, stainless steel |
 | Bearings | 2 × MR126ZZ (6 × 12 × 4 mm) |
 
@@ -21,6 +21,7 @@ The whole motor, drawn in FreeCAD by a script. Its core, magnet and winding size
 3. The shaft, bell, steel ring and magnets slide in from the front as one piece. A clip at the back holds them.
 4. The encoder magnet sits in a brass holder on the back end of the shaft. Brass keeps the steel shaft from disturbing its field.
 5. The driver board screws to the back of the base, with the encoder chip 1 mm from the magnet. The cover closes it and has four M3 threads for mounting.
+6. The motor wires end in ring terminals on insulated posts, with brass threads inside. The board screws down onto them, so it [comes off without soldering](../pcb/driver/README.md#swapping-the-board).
 
 ## Fit check
 
@@ -57,7 +58,8 @@ No parts overlap, except screws in their threads. All results are in [fit_check.
 
 - The strength check treats glued and pressed joints as solid, and the bearings as rigid with no play.
 - The gaps are at exact sizes. Manufacturing tolerances are not included.
-- The board is a plain disc until the circuit is designed. Coil ends and phase wires are not drawn.
+- This model has a plain disc for the board. `board_fit.py` checks the real one. Coil ends and phase wires are not drawn.
+- The wire posts have not been tested for strength.
 - The coils nearly touch (0.23 mm), which needs careful winding or a strip of insulation between them.
 
 ## Files
@@ -67,6 +69,7 @@ No parts overlap, except screws in their threads. All results are in [fit_check.
 | `motor.FCStd` | The model, for FreeCAD |
 | `export/motor.step` | The model, for any other CAD program |
 | `motor.py` | Builds the model, checks the fit and exports it: `freecadcmd cad/motor.py` |
+| `board_fit.py` | Puts the real circuit board in the motor, and checks that it fits and comes out |
 | `strength.py` | Checks strength, movement, vibration and bearing life |
 | `colours.py` | Colours the model inside the FreeCAD app |
 

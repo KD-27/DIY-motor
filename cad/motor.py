@@ -29,6 +29,11 @@ CHIP_H = 1.2
 BOARD_TOP = MAGNET_FACE - ENC_GAP - CHIP_H
 BOARD_T, BOARD_R = 1.6, 26.5
 SKIRT, COVER = -14.0, -18.0                 # open end of the base, back of the cover
+# Where the board screws onto the wires, so it can be swapped without soldering (same places as pcb/driver/placement.py).
+# x, y, and the direction the wire leaves. Motor wires stay on their posts; supply wires go under the screw heads.
+PHASE_ENDS = dict(J3=(-16.41, 11.07, 50), J4=(14.99, 8.83, 107), J5=(-4.64, -18.63, 86))
+SUPPLY_ENDS = dict(J1=(17.30, 3.70, 0), J2=(16.42, -1.75, -20))
+LUG_T, LUG_R, LUG_HOLE = 0.79, 2.31, 1.18    # M2 ring terminal, TE 320677
 
 UP = V(0, 0, 1)
 DENS = dict(steel=7.85, core=7.6 * 0.95, copper=8.96, alu=2.70, magnet=7.5, plastic=1.3,
@@ -140,10 +145,44 @@ def base():
     cuts = [cyl(6, -1, 5.5), cyl(5.25, 5, 23.5), cyl(6, 23, 28)]                        # bearing seats
     cuts += [cyl(1.25, SKIRT, SKIRT + 9, *pol(24.6, 45 + 90 * k)[:2]) for k in range(4)]
     cuts += [cyl(1.0, BOARD_TOP, BOARD_TOP + 6, *pol(22.5, 90 * k)[:2]) for k in range(4)]
-    cuts += [spin(arc_face(17.5, 20.5, 11, -1).extrude(V(0, 0, 6)), 22 + 120 * k) for k in range(3)]  # phase wires
+    cuts += [spin(arc_face(17.5, 20.5, 9, -1).extrude(V(0, 0, 6)), a) for a in (54, 126, 232)]        # phase wires
+    cuts += [cyl(0.85, -1, 3.1, x, y) for x, y in pegs()]
+    cuts.append(spin(arc_face(24, 32, 12, -13.6).extrude(V(0, 0, 5.4)), -8))            # supply wires
     plug = Part.makeBox(8, 17, 5.4, V(24, -8.5, -13.6))                                 # power and data plugs
     cuts.append(spin(plug, 22.5))
     return s.cut(cuts[0].multiFuse(cuts[1:]))
+
+
+def pegs():
+    """Two pegs hold each wire post in the base, so it cannot turn with its screw."""
+    out = []
+    for x, y, _ in [*PHASE_ENDS.values(), *SUPPLY_ENDS.values()]:
+        a = math.degrees(math.atan2(y, x)) + 90
+        out += [(x + pol(s, a).x, y + pol(s, a).y) for s in (-1.8, 1.8)]
+    return out
+
+
+def ends():
+    """Insulated posts, their threaded inserts, the ring terminals on both sets of wires, and the screws."""
+    post, brass, screws, motor_side, supply_side = [], [], [], [], []
+
+    def lug(x, y, a, z, up):
+        ring = cyl(LUG_R, z, z + LUG_T).cut(cyl(LUG_HOLE, z - 1, z + 2))
+        neck = Part.makeBox(3.2, 2.4, LUG_T, V(LUG_HOLE + .5, -1.2, z))
+        barrel = Part.makeCylinder(1.45, 5.3, V(3.7, 0, z + 1.45 if up else z + LUG_T - 1.45), V(1, 0, 0))
+        s = spin(ring.fuse([neck, barrel]).removeSplitter(), a)
+        s.translate(V(x, y, 0))
+        return s
+    for group, supply in ((PHASE_ENDS, False), (SUPPLY_ENDS, True)):
+        for x, y, a in group.values():
+            top = BOARD_TOP if supply else BOARD_TOP + LUG_T
+            post.append(cyl(2.7 if supply else 2.9, top, 0, x, y).cut(cyl(1.62, top - 1, top + 5.2, x, y)))
+            brass.append(cyl(1.6, top, top + 4.7, x, y).cut(cyl(1.0, top - 1, top + 5, x, y)))
+            back = BOARD_TOP - BOARD_T
+            (supply_side if supply else motor_side).append(lug(x, y, a, back - LUG_T, False) if supply else lug(x, y, a, BOARD_TOP, True))
+            screws.append(screw(2, 3.8, 1.3, 6).translated(V(x, y, back - LUG_T if supply else back)))
+    post = post[0].multiFuse(post[1:] + [cyl(0.8, 0, 3, x, y) for x, y in pegs()])
+    return post, *(Part.makeCompound(s) for s in (brass, motor_side, supply_side, screws))
 
 
 def cover():
@@ -161,6 +200,7 @@ def board():
     s = cyl(BOARD_R, BOARD_TOP - BOARD_T, BOARD_TOP)
     cut = [cyl(3.7, -20, 0, *pol(24.6, 45 + 90 * k)[:2]) for k in range(4)]
     cut += [cyl(1.1, -20, 0, *pol(22.5, 90 * k)[:2]) for k in range(4)]
+    cut += [cyl(1.1, -20, 0, x, y) for x, y, _ in [*PHASE_ENDS.values(), *SUPPLY_ENDS.values()]]
     return s.cut(cut[0].multiFuse(cut[1:]))
 
 
@@ -216,6 +256,7 @@ def parts():
     csk.translate(V(0, 0, COVER))
     pan = screw(2, 3.8, 1.3, 5)
     pan.translate(V(0, 0, BOARD_TOP - BOARD_T))
+    post, brass, motor_side, supply_side, screws = ends()
     return [
         ("Cover", cover(), "alu", (0.30, 0.31, 0.33), False),
         ("Cover_screws", Part.makeCompound([csk.translated(pol(24.6, 45 + 90 * k)) for k in range(4)]),
@@ -242,6 +283,11 @@ def parts():
         ("Rotor_ring", tube(R_RING, P["r_mag_out"], 8, 31), "steel", (0.36, 0.37, 0.40), True),
         ("Bell", bell(), "alu", (0.69, 0.41, 0.20), True),
         ("Shaft", shaft(), "stainless", (0.80, 0.81, 0.83), True),
+        ("Wire_posts", post, "plastic", (0.93, 0.90, 0.82), False),
+        ("Post_threads", brass, "brass", (0.80, 0.66, 0.30), False),
+        ("Motor_wire_ends", motor_side, "copper", cu, False),
+        ("Supply_wire_ends", supply_side, "copper", cu, False),
+        ("Wire_screws", screws, "steel", grey, False),
     ]
 
 
@@ -264,7 +310,7 @@ def check(items):
         for b in names[i + 1:]:
             if sh[a].BoundBox.intersect(sh[b].BoundBox):
                 v = overlap(sh[a], sh[b])
-                if v > 0.01 and (a, b) != ("Cover_screws", "Base"):     # screw threads overlap on purpose
+                if v > 0.01 and (a, b) not in (("Cover_screws", "Base"), ("Post_threads", "Wire_screws")):     # screw threads overlap on purpose
                     clash[f"{a} / {b}"] = round(v, 3)
     # Coils repeat every 30 degrees, so one coil against everything near it is enough
     one, two = (Part.makeCompound(coils.Solids[P["turns"] * k:P["turns"] * (k + 1)]) for k in (0, 1))
