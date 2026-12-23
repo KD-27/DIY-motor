@@ -37,10 +37,26 @@ No parts overlap, except screws in their threads. All results are in [fit_check.
 
 **The winding fits:** 15 turns of 0.87 mm wire (0.95 mm with enamel) go on each tooth, in layers of 8, 5 and 2. The wire comes to 2.85 m per phase, so its resistance is about 5% lower than the simulation assumed.
 
+## Strength
+
+`strength.py` tests the shaft, bell and ring in CalculiX. All results are in [strength.json](strength.json).
+
+| Load | Most stressed part | Safety factor | Magnets move |
+|---|---|---|---|
+| 30 N sideways on the shaft, 5 mm from its end | Shaft, 33 MPa | 6.2 | 4.4 µm |
+| 1.57 Nm, three times the 8 A torque | Shaft, 45 MPa | 4.6 | 0.7 µm |
+| 20 N sideways pull on the ring | Bell, 6.7 MPa | 36 | 5.8 µm |
+| 4350 rpm, 1.5 times top speed | Ring, 2.3 MPa | 160 | 0.3 µm |
+
+- **Air gap:** it is 700 µm, so these movements are about 1% of it. If the rotor sat 0.05 mm off-centre, the magnets would pull it sideways with about 5 N. The rotor is about 30 times stiffer than that pull, so it cannot snap over to the core.
+- **Vibration:** the lowest natural frequency is about 660 Hz. Top speed is 48 turns a second, well below it.
+- **Bearings:** with 30 N on the shaft, the front bearing carries 60 N. That is about a fifth of its rating, for roughly 14,000 hours at 2000 rpm.
+- **Checks:** shaft stress agrees with a hand calculation (33 and 31 MPa). A coarser mesh gives the same movements within 0.3 µm, though it misses the stress peak at the bearing.
+
 ## Limits
 
-- These are gaps at exact sizes. Manufacturing tolerances are not included.
-- Strength and movement under load are not checked yet ([issue 6](https://github.com/KD-27/DIY-motor/issues/6)).
+- The strength check treats glued and pressed joints as solid, and the bearings as rigid with no play.
+- The gaps are at exact sizes. Manufacturing tolerances are not included.
 - The board is a plain disc until the circuit is designed. Coil ends and phase wires are not drawn.
 - The coils nearly touch (0.23 mm), which needs careful winding or a strip of insulation between them.
 
@@ -51,6 +67,7 @@ No parts overlap, except screws in their threads. All results are in [fit_check.
 | `motor.FCStd` | The model, for FreeCAD |
 | `export/motor.step` | The model, for any other CAD program |
 | `motor.py` | Builds the model, checks the fit and exports it: `freecadcmd cad/motor.py` |
+| `strength.py` | Checks strength, movement, vibration and bearing life |
 | `colours.py` | Colours the model inside the FreeCAD app |
 
 Hardware licence: [CERN-OHL-P-2.0](LICENSE).

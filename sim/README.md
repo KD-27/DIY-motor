@@ -76,3 +76,15 @@ Limits used: 120 °C for the winding and 80 °C for the magnets. Top speed on 24
 - Bearing friction, air drag and extra copper loss at high frequency are left out.
 
 Sources: [thyssenkrupp powercore 020-130Y320](https://www.thyssenkrupp-steel.com/media/content_1/publikationen/produktinformationen/powercore_no/thyssenkrupp_powercore_020-130y320_product_information_steel_en.pdf), [TI DRV8316](https://www.ti.com/product/DRV8316).
+
+## Motion model
+
+[`model/motor.xml`](model/motor.xml) is the motor for MuJoCo, with weights and inertia from the exact CAD shapes. `cad/motor.py` writes it, so it needs no editing by hand.
+
+| | |
+|---|---|
+| Still parts | 280 g |
+| Turning parts | 154 g |
+| Rotor inertia about the shaft | 1.04 × 10⁻⁴ kg·m² |
+
+**Check:** the model weighs the same as the CAD, and speeds up under 0.33 Nm exactly as the inertia predicts. Friction, the driver and the control loop come later.
