@@ -132,7 +132,7 @@ def speed(st, t):
     d = ImageDraw.Draw(im)
     heading(d, "Closed loop: holding speed", "The board's own control code runs the simulated motor. Shown 20 times slower.")
     chart(d, (980, 330, 1810, 830), r, i, 0, 2400, (0, 500, 1000, 1500, 2000), "rpm", "Speed")
-    d.text((980, 900), f"{round(r['y'][i])} rpm", font=font(52, True), fill=COPPER)
+    d.text((980, 900), f"{int(round(r['y'][i]))} rpm", font=font(52, True), fill=COPPER)
     if r["load"][i]:
         pill(d, "0.3 Nm load", (1300, 908), GREEN)
     return im
@@ -157,7 +157,7 @@ def lift(st, t):
     d = ImageDraw.Draw(im)
     heading(d, "Closed loop: holding position", "Lifting 200 g on a 100 mm arm. Shown 5 times slower.")
     chart(d, (980, 330, 1810, 830), r, i, -110, 200, (-90, 0, 90, 180), "degrees", "Arm angle")
-    d.text((980, 900), f"{round(r['y'][i])}°", font=font(52, True), fill=COPPER)
+    d.text((980, 900), f"{int(round(r['y'][i]))}°", font=font(52, True), fill=COPPER)
     if r["load"][max(0, i - 90):i + 1].any():
         pill(d, "Pushed by 0.4 Nm", (1180, 908), GREEN)
     return im
