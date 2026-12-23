@@ -290,6 +290,78 @@ def check(items):
     return bad, clash, gaps
 
 
+def inertia(items):
+    """Mass (kg), centre (m) and inertia about that centre (kg m2) of several parts together."""
+    M, first, about = 0.0, V(0, 0, 0), [[0.0] * 3 for _ in range(3)]
+    for _, shape, mat, *_ in items:
+        rho = DENS[mat] * 1e-6                              # kg/mm3
+        for s in shape.Solids:
+            m, c, J = s.Volume * rho, s.CenterOfMass, s.MatrixOfInertia
+            J = [[J.A11, J.A12, J.A13], [J.A21, J.A22, J.A23], [J.A31, J.A32, J.A33]]
+            M += m
+            first += c * m
+            for i in range(3):
+                for j in range(3):
+                    about[i][j] += J[i][j] * rho + m * ((c.dot(c) if i == j else 0) - c[i] * c[j])
+    c = first * (1 / M)
+    for i in range(3):
+        for j in range(3):
+            about[i][j] -= M * ((c.dot(c) if i == j else 0) - c[i] * c[j])
+    return dict(mass=M, centre=[x * 1e-3 for x in c], inertia=[[x * 1e-6 for x in row] for row in about])
+
+
+def export_mujoco(items):
+    """Writes sim/model/motor.xml with light meshes. The weights come from the exact shapes."""
+    import MeshPart
+    where = os.path.join(ROOT, "sim", "model")
+    os.makedirs(os.path.join(where, "meshes"), exist_ok=True)
+    props = {k: inertia([i for i in items if i[4] == t]) for k, t in (("stationary", False), ("turning", True))}
+    json.dump(props, open(os.path.join(where, "mass.json"), "w"), indent=2)
+    n6 = lambda v: " ".join(f"{x:.6g}" for x in v)
+
+    def body(kind):
+        q = props[kind]
+        J = q["inertia"]
+        out = [f'<inertial pos="{n6(q["centre"])}" mass="{q["mass"]:.6g}" fullinertia="'
+               f'{n6((J[0][0], J[1][1], J[2][2], J[0][1], J[0][2], J[1][2]))}"/>']
+        for n, _, _, col, turns in items:
+            if turns == (kind == "turning"):
+                for k in range(P["slots"] if n == "Coils" else 1):
+                    out.append(f'<geom name="{n}{k or ""}" mesh="{n}" rgba="{n6(col)} 1"'
+                               + (f' euler="0 0 {360 / P["slots"] * k:g}"' if k else "") + "/>")
+        return ("\n" + " " * 8).join(out)
+
+    for n, s, *_ in items:
+        if n == "Coils":
+            s = Part.makeCompound(s.Solids[:P["turns"]])
+        MeshPart.meshFromShape(Shape=s, LinearDeflection=0.1, AngularDeflection=0.7).write(
+            os.path.join(where, "meshes", n + ".stl"))
+    meshes = "\n    ".join(f'<mesh name="{i[0]}" file="{i[0]}.stl" scale="0.001 0.001 0.001"/>' for i in items)
+    open(os.path.join(where, "motor.xml"), "w", newline="\n").write(f"""<!-- Made by cad/motor.py: do not edit by hand -->
+<mujoco model="diy_motor">
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <default>
+    <geom type="mesh" contype="0" conaffinity="0" group="1"/>
+  </default>
+  <asset>
+    {meshes}
+  </asset>
+  <worldbody>
+    <body name="motor">
+      {body("stationary")}
+      <body name="rotor">
+        <joint name="shaft" type="hinge" axis="0 0 1"/>
+        {body("turning")}
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="torque" joint="shaft" gear="1"/>
+  </actuator>
+</mujoco>
+""")
+
+
 def main():
     items = parts()
     bad, clash, gaps = check(items)
@@ -319,10 +391,13 @@ def main():
     json.dump(info, open(os.path.join(here, "parts.json"), "w"), indent=1)
     import Import
     Import.export([fixed, turning], os.path.join(out, "motor.step"))
+    export_mujoco(items)
     import MeshPart
     mesh = os.path.join(here, "out")                       # for the film; not kept in Git
     os.makedirs(mesh, exist_ok=True)
     os.makedirs(os.path.join(mesh, "cut"), exist_ok=True)
+    sh = {n: s for n, s, *_ in items}
+    Part.makeCompound([sh["Shaft"], sh["Bell"], sh["Rotor_ring"]]).exportStep(os.path.join(mesh, "rotor.step"))   # for strength.py
     quarter = Part.makeBox(60, 60, 120, V(0, -60, -40))    # taken away to show the inside
     for n, s, *_ in items:
         c = s if n == "Shaft" else Part.makeCompound([

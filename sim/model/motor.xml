@@ -1,0 +1,72 @@
+<!-- Made by cad/motor.py: do not edit by hand -->
+<mujoco model="diy_motor">
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <default>
+    <geom type="mesh" contype="0" conaffinity="0" group="1"/>
+  </default>
+  <asset>
+    <mesh name="Cover" file="Cover.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Cover_screws" file="Cover_screws.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Board" file="Board.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Encoder_chip" file="Encoder_chip.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Board_screws" file="Board_screws.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Base" file="Base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Core" file="Core.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Insulation" file="Insulation.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Coils" file="Coils.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Bearing_back" file="Bearing_back.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Spring_washer" file="Spring_washer.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Bearing_front" file="Bearing_front.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Clip" file="Clip.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Encoder_magnet_holder" file="Encoder_magnet_holder.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Encoder_magnet" file="Encoder_magnet.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Magnets_N" file="Magnets_N.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Magnets_S" file="Magnets_S.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Rotor_ring" file="Rotor_ring.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Bell" file="Bell.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Shaft" file="Shaft.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+  <worldbody>
+    <body name="motor">
+      <inertial pos="-6.11361e-05 -2.61171e-05 0.00916318" mass="0.280378" fullinertia="0.000101768 0.000101418 0.000107759 1.84883e-07 -3.43911e-07 -1.47596e-07"/>
+        <geom name="Cover" mesh="Cover" rgba="0.3 0.31 0.33 1"/>
+        <geom name="Cover_screws" mesh="Cover_screws" rgba="0.2 0.21 0.23 1"/>
+        <geom name="Board" mesh="Board" rgba="0.1 0.36 0.22 1"/>
+        <geom name="Encoder_chip" mesh="Encoder_chip" rgba="0.08 0.08 0.09 1"/>
+        <geom name="Board_screws" mesh="Board_screws" rgba="0.78 0.79 0.8 1"/>
+        <geom name="Base" mesh="Base" rgba="0.3 0.31 0.33 1"/>
+        <geom name="Core" mesh="Core" rgba="0.55 0.57 0.6 1"/>
+        <geom name="Insulation" mesh="Insulation" rgba="0.93 0.9 0.82 1"/>
+        <geom name="Coils" mesh="Coils" rgba="0.69 0.41 0.2 1"/>
+        <geom name="Coils1" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 30"/>
+        <geom name="Coils2" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 60"/>
+        <geom name="Coils3" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 90"/>
+        <geom name="Coils4" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 120"/>
+        <geom name="Coils5" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 150"/>
+        <geom name="Coils6" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 180"/>
+        <geom name="Coils7" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 210"/>
+        <geom name="Coils8" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 240"/>
+        <geom name="Coils9" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 270"/>
+        <geom name="Coils10" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 300"/>
+        <geom name="Coils11" mesh="Coils" rgba="0.69 0.41 0.2 1" euler="0 0 330"/>
+        <geom name="Bearing_back" mesh="Bearing_back" rgba="0.78 0.79 0.8 1"/>
+        <geom name="Spring_washer" mesh="Spring_washer" rgba="0.2 0.21 0.23 1"/>
+        <geom name="Bearing_front" mesh="Bearing_front" rgba="0.78 0.79 0.8 1"/>
+      <body name="rotor">
+        <joint name="shaft" type="hinge" axis="0 0 1"/>
+        <inertial pos="-4.26848e-06 -2.36178e-06 0.0208455" mass="0.154335" fullinertia="6.37678e-05 6.3767e-05 0.000103718 1.68351e-12 1.10325e-08 5.88837e-09"/>
+        <geom name="Clip" mesh="Clip" rgba="0.2 0.21 0.23 1"/>
+        <geom name="Encoder_magnet_holder" mesh="Encoder_magnet_holder" rgba="0.8 0.66 0.3 1"/>
+        <geom name="Encoder_magnet" mesh="Encoder_magnet" rgba="0.62 0.64 0.68 1"/>
+        <geom name="Magnets_N" mesh="Magnets_N" rgba="0.62 0.64 0.68 1"/>
+        <geom name="Magnets_S" mesh="Magnets_S" rgba="0.45 0.47 0.51 1"/>
+        <geom name="Rotor_ring" mesh="Rotor_ring" rgba="0.36 0.37 0.4 1"/>
+        <geom name="Bell" mesh="Bell" rgba="0.69 0.41 0.2 1"/>
+        <geom name="Shaft" mesh="Shaft" rgba="0.8 0.81 0.83 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="torque" joint="shaft" gear="1"/>
+  </actuator>
+</mujoco>
