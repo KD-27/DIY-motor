@@ -8,7 +8,7 @@ The whole motor, drawn in FreeCAD by a script. Its core, magnet and winding size
 |---|---|
 | Diameter | 60 mm |
 | Length | 58 mm, plus 12 mm of shaft |
-| Weight | 440 g, calculated, without electronic parts |
+| Weight | 441 g, calculated, without electronic parts |
 | Shaft | 6 mm, stainless steel |
 | Bearings | 2 × MR126ZZ (6 × 12 × 4 mm) |
 
@@ -22,6 +22,7 @@ The whole motor, drawn in FreeCAD by a script. Its core, magnet and winding size
 4. The encoder magnet sits in a brass holder on the back end of the shaft. Brass keeps the steel shaft from disturbing its field.
 5. The driver board screws to the back of the base, with the encoder chip 1 mm from the magnet. The cover closes it and has four M3 threads for mounting.
 6. The motor wires end in ring terminals on insulated posts, with brass threads inside. The board screws down onto them, so it [comes off without soldering](../pcb/driver/README.md#swapping-the-board).
+7. Raised lands inside the cover press soft thermal pads onto the board's hot chips.
 
 ## Fit check
 

@@ -264,7 +264,7 @@ def stitch(b, grid=2.2, net="/GND"):
     own = [z for z in b.Zones() if z.GetNetname() == net]
     other = [z for z in b.Zones() if z.GetNetname() != net and z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
     other += [z for f in b.GetFootprints() for z in f.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
-    other += [z for z in b.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+    other += [z for z in b.Zones() if z.GetIsRuleArea() and (z.GetDoNotAllowVias() or z.GetZoneName() == "link")]
     n = b.FindNet(net)
     w, h, rad = P.SIZE
     outer = [z for z in own if z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
@@ -345,6 +345,28 @@ def finish():
         for z in b.Zones():
             if z.m_Uuid.AsString() not in old:
                 z.SetZoneName("late")
+    if not any(z.GetZoneName() == "link" for z in b.Zones()):
+        pads = {"%s.%s" % (p.GetParentFootprint().GetReference(), p.GetNumber()): p for p in b.GetPads()}
+        for one, two in getattr(P, "LINKS", []):     # joins two pads directly, and keeps the first one out of the copper around it
+            p, q = pads[one], pads[two]
+            z = pcbnew.ZONE(b)
+            z.SetIsRuleArea(True)
+            z.SetZoneName("link")
+            z.SetLayer(p.GetLayer())
+            z.SetDoNotAllowTracks(False), z.SetDoNotAllowPads(False), z.SetDoNotAllowFootprints(False)
+            z.SetDoNotAllowVias(False), z.SetDoNotAllowZoneFills(True)
+            for t in list(b.GetTracks()):            # its own via or track to the same net would be a second path
+                if t.GetNetname() == p.GetNetname() and (t.HitTest(p.GetPosition()) or t.GetEffectiveShape().Collide(p.GetEffectiveShape(p.GetLayer()), 0)):
+                    b.Delete(t)
+            z.Outline().NewOutline()
+            c = p.GetPosition()
+            for a in range(0, 360, 30):
+                z.Outline().Append(pcbnew.VECTOR2I(int(c.x + FromMM(.45) * math.cos(math.radians(a))), int(c.y + FromMM(.45) * math.sin(math.radians(a)))))
+            b.Add(z)
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(c), t.SetEnd(q.GetPosition())
+            t.SetLayer(p.GetLayer()), t.SetNet(p.GetNet()), t.SetWidth(FromMM(.25))
+            b.Add(t)
     if getattr(P, "MORE", []):
         extra_vias(b, P.MORE)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
@@ -404,17 +426,17 @@ def export():
     with zipfile.ZipFile(os.path.join(fab, NAME + "-gerbers.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for q in glob.glob(os.path.join(g, "*")):
             z.write(q, os.path.basename(q))
+    fitted = [p for p in DATA["parts"] if not p["fp"].startswith(("MountingHole:", "TestPoint:", "NetTie:", "Jumper:"))]      # the rest is only copper or holes
     rows = {}
-    for p in DATA["parts"]:
-        if p["lcsc"]:
-            rows.setdefault((p["value"], p["fp"].split(":")[1], p["lcsc"], p["mpn"]), []).append(p["ref"])
+    for p in fitted:
+        rows.setdefault((p["value"], p["fp"].split(":")[1], p["mpn"]), []).append(p["ref"])
     with open(os.path.join(fab, NAME + "-parts-list.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Maker's number", "Quantity"])
-        for (v, fp, c, m), r in rows.items():
-            w.writerow([v, ",".join(r), fp, c, m, len(r)])
+        w.writerow(["Comment", "Designator", "Footprint", "Maker's number", "Quantity"])
+        for (v, fp, m), r in rows.items():
+            w.writerow([v, ",".join(r), fp, m, len(r)])
     b = pcbnew.LoadBoard(FILE)
-    have = {p["ref"] for p in DATA["parts"] if p["lcsc"]}
+    have = {p["ref"] for p in fitted}
     with open(os.path.join(fab, NAME + "-positions.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])

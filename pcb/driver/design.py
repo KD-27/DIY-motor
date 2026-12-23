@@ -3,7 +3,7 @@
     python pcb/driver/design.py
     bash pcb/tools/erc.sh driver
 
-Sizes are checked in sizing.py. Pin numbers come from the datasheets listed in README.md.
+The base around the board can reach about 100 C, so parts are rated to 125 C. Sizes are checked in sizing.py. Pin numbers come from the datasheets listed in README.md.
 """
 import os
 import sys
@@ -60,8 +60,8 @@ b.c("C18", "2.2uF 50V X7R", "VBUS", "GND", "", g, C8)
 b.c("C19", "100nF 16V", "CB", "SW", "", g)
 b.add("D2", "Device:D_Schottky", "Diode_SMD:D_SOD-123F", "PMEG6010CEH", {"1": "SW", "2": "GND"}, "", g, "PMEG6010CEH")
 b.add("L1", "Device:L", "Inductor_SMD:L_Changjiang_FNR4030S", "22uH", {"1": "SW", "2": "3V3"}, "", g, "FNR4030S220MT")
-b.c("C20", "22uF 6.3V X5R", "3V3", "GND", "", g, C8)
-b.c("C21", "22uF 6.3V X5R", "3V3", "GND", "", g, C8)
+b.c("C20", "22uF 6.3V X7T", "3V3", "GND", "", g, C8, "GRM21BD70J226ME44L")
+b.c("C21", "22uF 6.3V X7T", "3V3", "GND", "", g, C8, "GRM21BD70J226ME44L")
 b.r("R3", "33k 1%", "3V3", "FB", "", g)
 b.r("R4", "10k 1%", "FB", "GND", "", g)
 b.r("R5", "100k", "VBUS", "SHDN", "", g)
@@ -90,18 +90,18 @@ used = {"PA0": "IA", "PA1": "IB", "PA2": "IC", "PA3": "VBUS_SENSE", "PB1": "T_BO
         "PA4": "ENC_CS", "PA5": "ENC_SCK", "PA6": "ENC_MISO", "PA7": "ENC_MOSI", "PB6": "ENC_A", "PB7": "ENC_B", "PB9": "ENC_I",
         "PA11": "CAN_RX", "PA12": "CAN_TX", "PB11": "UART_TX", "PB10": "UART_RX", "PA13": "SWDIO", "PA14": "SWCLK", "PG10": "NRST", "PB8": "BOOT0",
         "PF0": "XIN", "PF1": "XOUT", "PC6": "LED_OK", "PC10": "LED_ERR", "PC13": None, "PC14": None, "PC15": None, "PC4": None, "PC11": None}
-b.add("U2", MCU, "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm_ThermalVias", "STM32G431CBU6", {**used, "VBAT": "3V3", "VDD": "3V3", "VDDA": "3V3A", "VREF+": "3V3A", "VSS": "GND"}, "", g, "STM32G431CBU6")
+b.add("U2", MCU, "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm_ThermalVias", "STM32G431CBU3", {**used, "VBAT": "3V3", "VDD": "3V3", "VDDA": "3V3A", "VREF+": "3V3A", "VSS": "GND"}, "", g, "STM32G431CBU3")
 for i in (22, 23, 24, 25):
     b.c("C%d" % i, "100nF 16V", "3V3", "GND", "", g)
-b.c("C26", "4.7uF 6.3V X5R", "3V3", "GND", "", g, "0603_1608Metric")
+b.c("C26", "4.7uF 6.3V X7R", "3V3", "GND", "", g, "0603_1608Metric")
 b.add("FB1", "Device:FerriteBead_Small", "Inductor_SMD:L_0402_1005Metric", "600R at 100MHz", {"1": "3V3", "2": "3V3A"}, "", g, "BLM15AG601SN1D")
 b.c("C27", "1uF 16V X7R", "3V3A", "GND", "", g, "0603_1608Metric")
 b.c("C28", "100nF 16V", "3V3A", "GND", "", g)
 b.c("C29", "100nF 16V", "NRST", "GND", "", g)
 b.r("R9", "10k", "BOOT0", "GND", "", g)
-b.add("Y1", "Device:Crystal_GND24", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", "12MHz 10pF", {"1": "XIN", "3": "XOUT", "2": "GND", "4": "GND"}, "", g, "ABM8-272-T3")
-b.c("C30", "15pF C0G", "XIN", "GND", "", g)
-b.c("C31", "15pF C0G", "XOUT", "GND", "", g)
+b.add("Y1", "Device:Crystal_GND24", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", "12MHz 12pF", {"1": "XIN", "3": "XOUT", "2": "GND", "4": "GND"}, "", g, "ABM8AIG-12.000MHZ-12-2Z-T3")
+b.c("C30", "18pF C0G", "XIN", "GND", "", g)
+b.c("C31", "18pF C0G", "XOUT", "GND", "", g)
 b.add("D3", "Device:LED", "LED_SMD:LED_0603_1608Metric", "green", {"2": "LED_OK", "1": "LED_OK_K"}, "", g, "generic")
 b.r("R10", "680", "LED_OK_K", "GND", "", g)
 b.add("D4", "Device:LED", "LED_SMD:LED_0603_1608Metric", "red", {"2": "LED_ERR", "1": "LED_ERR_K"}, "", g, "generic")

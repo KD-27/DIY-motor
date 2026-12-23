@@ -61,7 +61,7 @@ def main():
         parts.append((n, up, s))
     pb = pcb[2].BoundBox
     # Swapping the board: with the cover, all screws and the supply wires off, it must slide straight out without touching anything
-    stays = [(n, s) for n, s in motor if not any(k in n for k in ("screws", "Cover", "Supply")) and s.BoundBox.ZMin < 1]
+    stays = [(n, s) for n, s in motor if not any(k in n for k in ("screws", "Cover", "Supply", "Thermal")) and s.BoundBox.ZMin < 1]
     hits, steps = {}, [.2, .5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12]
     for d in steps:
         for n, up, s in parts:

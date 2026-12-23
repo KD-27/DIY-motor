@@ -10,6 +10,16 @@
   "turns": false
  },
  {
+  "name": "Thermal_pads",
+  "material": "pad",
+  "color": [
+   0.85,
+   0.55,
+   0.62
+  ],
+  "turns": false
+ },
+ {
   "name": "Cover_screws",
   "material": "steel",
   "color": [

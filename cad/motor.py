@@ -33,11 +33,14 @@ SKIRT, COVER = -14.0, -18.0                 # open end of the base, back of the 
 # x, y, and the direction the wire leaves. Motor wires stay on their posts; supply wires go under the screw heads.
 PHASE_ENDS = dict(J3=(-16.41, 11.07, 50), J4=(14.99, 8.83, 107), J5=(-4.64, -18.63, 86))
 SUPPLY_ENDS = dict(J1=(17.30, 3.70, 0), J2=(16.42, -1.75, -20))
+HOT = [(*[r * f(math.radians(a)) for f in (math.cos, math.sin)], a) for a, r in ((146, 15.0), (30.5, 12.7), (256, 14.1))]    # transistor pairs
+PAD = 0.8                                   # soft 1 mm thermal pads, pressed to this between the hot parts and the cover
+HOT_H = dict(driver=0.80, transistor=0.97)  # height of those parts above the board, from their KiCad models
 LUG_T, LUG_R, LUG_HOLE = 0.79, 2.31, 1.18    # M2 ring terminal, TE 320677
 
 UP = V(0, 0, 1)
 DENS = dict(steel=7.85, core=7.6 * 0.95, copper=8.96, alu=2.70, magnet=7.5, plastic=1.3,
-            brass=8.5, board=1.9, stainless=7.9)
+            brass=8.5, board=1.9, stainless=7.9, pad=3.2)
 
 
 def cyl(r, z0, z1, x=0, y=0):
@@ -185,6 +188,17 @@ def ends():
     return post, *(Part.makeCompound(s) for s in (brass, motor_side, supply_side, screws))
 
 
+def lands(cover_side):
+    """Over the hot parts of the board, the six transistors and the driver chip: raised blocks of the cover, or the soft pads on them."""
+    g, back, out = 0.3 if cover_side else 0, BOARD_TOP - BOARD_T, []
+    for x, y, a, w, l, h in [(0, 0, 0, 7, 7, HOT_H["driver"])] + [(*q, 3.3, 7.4, HOT_H["transistor"]) for q in HOT]:
+        z0, z1 = (SKIRT - 1, back - h - PAD) if cover_side else (back - h - PAD, back - h)
+        b = Part.makeBox(w + 2 * g, l + 2 * g, z1 - z0, V(-w / 2 - g, -l / 2 - g, z0))
+        b.rotate(V(0, 0, 0), UP, a)
+        out.append(b.translated(V(x, y, 0)))
+    return out
+
+
 def cover():
     s = cyl(30, COVER, SKIRT)
     holes = []
@@ -193,7 +207,8 @@ def cover():
         holes += [cyl(1.6, COVER, SKIRT, x, y),
                   Part.makeCone(3.1, 1.6, 1.5, V(x, y, COVER))]                         # countersinks
         holes.append(cyl(1.25, COVER, SKIRT, *pol(16, 90 * k)[:2]))                     # M3 mounting threads
-    return s.cut(holes[0].multiFuse(holes[1:]))
+    s = s.cut(holes[0].multiFuse(holes[1:]))
+    return fuse([s] + lands(True))
 
 
 def board():
@@ -259,6 +274,7 @@ def parts():
     post, brass, motor_side, supply_side, screws = ends()
     return [
         ("Cover", cover(), "alu", (0.30, 0.31, 0.33), False),
+        ("Thermal_pads", Part.makeCompound(lands(False)), "pad", (0.85, 0.55, 0.62), False),
         ("Cover_screws", Part.makeCompound([csk.translated(pol(24.6, 45 + 90 * k)) for k in range(4)]),
          "steel", dark, False),
         ("Board", board(), "board", (0.10, 0.36, 0.22), False),
@@ -331,7 +347,7 @@ def check(items):
         "encoder magnet to chip": gap(sh["Encoder_magnet"], sh["Encoder_chip"]),
         "magnet holder to base": gap(sh["Encoder_magnet_holder"], sh["Base"]),
         "clip to base": gap(sh["Clip"], sh["Base"]),
-        "board to cover": gap(sh["Board"], sh["Cover"]),
+        "board to cover, at the raised lands": gap(sh["Board"], sh["Cover"]),
     }
     return bad, clash, gaps
 
@@ -414,7 +430,7 @@ def main():
     mass = {n: s.Volume * 1e-3 * DENS[m] for n, s, m, *_ in items}
     rep = dict(outside_mm=dict(diameter=2 * R_RING, length_without_shaft=40 - COVER, shaft_length_out=12),
                invalid_shapes=bad, overlaps_mm3=clash, clearances_mm=gaps,
-               wire_length_per_phase_m=sum(s.Volume for s in items[8][1].Solids) / (math.pi * WIRE ** 2 / 4) / 3e3,
+               wire_length_per_phase_m=sum(s.Volume for s in next(s for n, s, *_ in items if n == "Coils").Solids) / (math.pi * WIRE ** 2 / 4) / 3e3,
                mass_g={k: round(v, 2) for k, v in mass.items()}, total_mass_g=round(sum(mass.values()), 1))
     here = os.path.join(ROOT, "cad")
     out = os.path.join(here, "export")

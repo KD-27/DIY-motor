@@ -29,6 +29,10 @@
  ],
  "motor_parts_checked": [
   "Cover",
+  "Thermal pads",
+  "Thermal pads001",
+  "Thermal pads002",
+  "Thermal pads003",
   "Cover screws",
   "Cover screws001",
   "Cover screws002",
@@ -65,14 +69,14 @@
  ],
  "overlaps_mm3": {},
  "closest": [
-  "0.30 mm: JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal at (21.2, 10.0) to Supply wire ends",
-  "0.40 mm: CP_Elec_6.3x5.001 at (7.1, 14.4) to Motor wire ends001",
-  "0.46 mm: JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal at (21.2, 10.0) to Cover",
-  "0.78 mm: SOT-001 at (22.0, 5.3) to Wire posts003",
-  "0.79 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET at (12.0, 4.7) to Supply wire ends",
-  "0.91 mm: CP_Elec_6.3x5.8 at (-3.1, 15.5) to Base",
-  "0.94 mm: JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal at (21.2, 10.0) to Base",
-  "1.05 mm: C_0402_1005Metric013 at (13.0, -15.9) to Base"
+  "0.00 mm: Texas_RGZ0048A_VQFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm001 at (0.0, 0.0) to Thermal pads",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET at (-11.3, 10.1) to Thermal pads001",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET001 at (9.9, 8.2) to Thermal pads002",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET002 at (-5.4, -13.2) to Thermal pads003",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET003 at (12.0, 4.7) to Thermal pads002",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET004 at (-1.4, -14.2) to Thermal pads003",
+  "0.00 mm: VSON-8_3.3x3.3mm_P0.65mm_NexFET005 at (-13.6, 6.7) to Thermal pads001",
+  "0.30 mm: JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal at (21.2, 10.0) to Supply wire ends"
  ],
  "tallest_mm": {
   "motor_side": 5.88,

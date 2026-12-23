@@ -1,0 +1,76 @@
+{
+ "limits_C": {
+  "transistors": 150,
+  "driver chip": 150,
+  "processor": 130,
+  "encoder": 125,
+  "storage capacitors": 125,
+  "CAN chip": 125
+ },
+ "cases": {
+  "5 A at 2000 rpm, standing alone": {
+   "heat_W": 2.06,
+   "base_C": 101.4,
+   "without_pads_C": {
+    "transistors": 122.5,
+    "driver chip": 123.2,
+    "processor": 120.3,
+    "encoder": 120.6,
+    "storage capacitors": 117.3,
+    "CAN chip": 117.8
+   },
+   "with_pads_C": {
+    "transistors": 108.2,
+    "driver chip": 108.2,
+    "processor": 109.9,
+    "encoder": 108.1,
+    "storage capacitors": 106.8,
+    "CAN chip": 107.9
+   },
+   "over_limit": []
+  },
+  "8 A at 2000 rpm, on a metal plate": {
+   "heat_W": 3.47,
+   "base_C": 93.3,
+   "without_pads_C": {
+    "transistors": 130.3,
+    "driver chip": 127.4,
+    "processor": 123.2,
+    "encoder": 124.7,
+    "storage capacitors": 120.6,
+    "CAN chip": 120.6
+   },
+   "with_pads_C": {
+    "transistors": 105.4,
+    "driver chip": 102.7,
+    "processor": 105.3,
+    "encoder": 103.5,
+    "storage capacitors": 102.4,
+    "CAN chip": 103.4
+   },
+   "over_limit": []
+  },
+  "8 A holding still, on a metal plate": {
+   "heat_W": 3.5,
+   "base_C": 87.7,
+   "without_pads_C": {
+    "transistors": 136.2,
+    "driver chip": 122.3,
+    "processor": 116.4,
+    "encoder": 119.7,
+    "storage capacitors": 117.0,
+    "CAN chip": 113.8
+   },
+   "with_pads_C": {
+    "transistors": 106.6,
+    "driver chip": 97.1,
+    "processor": 98.7,
+    "encoder": 98.0,
+    "storage capacitors": 97.8,
+    "CAN chip": 96.8
+   },
+   "over_limit": []
+  }
+ },
+ "pass": true
+}

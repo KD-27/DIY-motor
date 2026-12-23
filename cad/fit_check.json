@@ -19,11 +19,12 @@
     "encoder magnet to chip": 1.0,
     "magnet holder to base": 2.001,
     "clip to base": 1.7,
-    "board to cover": 4.7
+    "board to cover, at the raised lands": 1.6
   },
   "wire_length_per_phase_m": 2.852141098857166,
   "mass_g": {
-    "Cover": 29.82,
+    "Cover": 31.05,
+    "Thermal_pads": 0.31,
     "Cover_screws": 2.66,
     "Board": 6.18,
     "Encoder_chip": 0.03,
@@ -49,5 +50,5 @@
     "Supply_wire_ends": 0.86,
     "Wire_screws": 1.32
   },
-  "total_mass_g": 439.6
+  "total_mass_g": 441.1
 }
