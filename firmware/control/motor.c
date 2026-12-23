@@ -11,7 +11,8 @@
 /* Board, from pcb/driver/sizing.py */
 #define AMPS_PER_COUNT (3.3f / 4096 / (20 * 5e-3f))
 #define VOLTS_PER_COUNT (3.3f / 4096 * 11)
-#define DUTY_MAX 0.915f                           /* leaves 2.1 us in each 25 us period to read the currents */
+#define DUTY_READ 0.915f                          /* up to here the pause is long enough (2.1 us) to read a phase's current */
+#define DUTY_MAX 0.95f                            /* above it, that phase's current is worked out from the other two */
 
 /* Limits */
 #define AMPS_MAX 8.0f
@@ -103,7 +104,7 @@ void motor_init(motor_t *m)
     for (uint32_t i = 0; i < sizeof *m; i++) p[i] = 0;
     m->inertia = ROTOR_INERTIA;
     m->current_limit = AMPS_MAX;
-    m->speed_limit = 290;
+    m->speed_limit = 300;
     m->accel_limit = 3000;
     m->heat_share = 1;
     m->supply = 24;
@@ -212,8 +213,9 @@ static void modulate(motor_t *m, float th, motor_output_t *out)
     float hi = v[0], lo = v[0];
     for (int i = 1; i < 3; i++) { if (v[i] > hi) hi = v[i]; if (v[i] < lo) lo = v[i]; }
     float shift = 0.5f - 0.5f * (hi + lo) / m->supply;
-    if (hi / m->supply + shift > DUTY_MAX) shift = DUTY_MAX - hi / m->supply;
-    for (int i = 0; i < 3; i++) out->duty[i] = clampf(v[i] / m->supply + shift, 0, DUTY_MAX);
+    if (hi / m->supply + shift > DUTY_READ) shift = DUTY_READ - hi / m->supply;
+    if (lo / m->supply + shift < 0) shift = -lo / m->supply;                 /* so never more than one phase is above DUTY_READ */
+    for (int i = 0; i < 3; i++) out->duty[i] = m->duty[i] = clampf(v[i] / m->supply + shift, 0, DUTY_MAX);
 }
 
 static void calibrate_done(motor_t *m)
@@ -285,6 +287,8 @@ void motor_step(motor_t *m, const motor_input_t *in, motor_output_t *out)
     follow(m, in);
 
     for (int k = 0; k < 3; k++) i[k] = (in->current[k] - (m->cal.valid || m->cal_step ? m->cal.current_zero[k] : 2048.0f)) * AMPS_PER_COUNT;
+    for (int k = 0; k < 3; k++) if (m->duty[k] > DUTY_READ + 1e-3f) i[k] = -i[(k + 1) % 3] - i[(k + 2) % 3];
+    m->duty[0] = m->duty[1] = m->duty[2] = 0;     /* set again below while running */
     if (m->mode == MODE_OFF || m->mode == MODE_FAULT) return;
     if (!in->driver_ok) { stop(m, MODE_FAULT, FAULT_DRIVER); return; }
     if (m->supply < SUPPLY_LOW || m->supply > SUPPLY_HIGH) { stop(m, MODE_FAULT, FAULT_SUPPLY); return; }

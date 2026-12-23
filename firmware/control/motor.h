@@ -44,6 +44,7 @@ typedef struct {
     float id, iq, vd, vq, iq_ref, id_ref, torque, supply;
     float int_d, int_q, int_speed, speed_cmd;
     float heat_share, push;         /* push: how fast the load changes the speed, rad/s2 */
+    float duty[3];                  /* voltages in use while the currents were read */
     float sum[3], work[6], last_e, cal_from;
     uint32_t tick, cal_step, cal_tick, bad_angles, bad_currents, bad_sums;
     uint8_t started;

@@ -1,9 +1,6 @@
 """Tests the control code on a computer, driving the simulated motor. Run all: python firmware/tests/run.py"""
 import ctypes as ct
-import hashlib
 import math
-import os
-import pickle
 import struct
 import sys
 from pathlib import Path
@@ -12,34 +9,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
-from motor_sim import FAULTS, HZ, KT, MODES, PP, TAU, Motor  # noqa: E402
+from motor_sim import FAULTS, HZ, KT, MODES, PP, TAU, Motor, ready  # noqa: E402
 
 DEG = math.degrees
-
-
-def ready(**k):
-    """A calibrated motor. The calibration tests run the real thing; the others share one saved result to save time."""
-    m = Motor(**k)
-    sources = sorted([*(ROOT / "firmware/control").glob("*"), ROOT / "sim/motor_sim.py"])
-    key = hashlib.sha1(b"".join(f.read_bytes() for f in sources) + repr(sorted(k.items())).encode()).hexdigest()[:16]
-    store = ROOT / "sim/out" / ("calibration-%s.pickle" % key)
-    if store.exists():
-        cal, m.d.qpos[0] = pickle.loads(store.read_bytes())
-        ct.memmove(ct.byref(m.s.cal), cal, ct.sizeof(m.s.cal))
-        m.old_angle = m.sensor_angle()
-        m.run(.002)
-        m.mount += TAU * round((m.s.position - m.truth()) / TAU)
-        m.old_angle = m.sensor_angle()
-        m.time, m.log = 0., []
-        return m
-    assert m.calibrate(), "calibration failed: " + FAULTS[m.s.fault]
-    part = store.with_suffix(".%d" % os.getpid())
-    part.write_bytes(pickle.dumps((bytes(m.s.cal), m.theta)))
-    try:
-        part.replace(store)
-    except OSError:                                            # another test has just saved the same result
-        part.unlink()
-    return m
 
 
 def wrap(a):
@@ -125,6 +97,16 @@ def test_hard_braking_spares_the_supply():
     m.run(.6)
     assert m.data()["volts"].max() < 26, m.data()["volts"].max()
     assert m.s.mode == MODES.index("speed") and m.omega < 150
+
+
+def test_top_speed():
+    m = ready()
+    m.s.speed_limit = 400
+    m.speed(400)
+    m.run(.5)
+    d = m.data()
+    assert d["speed"][-1] > 295, "only %.0f rad/s" % d["speed"][-1]
+    assert abs(d["iq"][-300:]).max() < 2, "current must stay calm when the voltage runs out"
 
 
 def test_position():

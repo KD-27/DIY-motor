@@ -6,7 +6,7 @@ The program that runs the motor. It controls torque, speed or position 20,000 ti
 |---|---|
 | `control/` | The control code. It touches no hardware, so the same file runs on the board and in the simulation. |
 | `board/` | Start-up, pins, sensors and CAN bus for the board's STM32G431 processor |
-| `tests/` | 29 tests, run on a computer and by GitHub on every change |
+| `tests/` | 30 tests, run on a computer and by GitHub on every change |
 
 ## How it works
 

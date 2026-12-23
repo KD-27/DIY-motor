@@ -7,9 +7,11 @@ The control code is firmware/control/motor.c, compiled for this computer, and se
     m = Motor(load_inertia=1e-4); m.calibrate(); m.speed(100); m.run(0.5)
 """
 import ctypes as ct
+import hashlib
 import json
 import math
 import os
+import pickle
 import shutil
 import subprocess
 import sys
@@ -50,7 +52,7 @@ class State(ct.Structure):
     _fields_ = [("cal", Cal), ("mode", ct.c_int), ("fault", ct.c_int)] + \
         [(n, ct.c_float) for n in "torque_ref speed_ref position_ref inertia current_limit accel_limit speed_limit".split()] + [("turns", ct.c_int32)] + \
         [(n, ct.c_float) for n in "angle speed position id iq vd vq iq_ref id_ref torque supply int_d int_q int_speed speed_cmd heat_share push".split()] + \
-        [("sum", ct.c_float * 3), ("work", ct.c_float * 6), ("last_e", ct.c_float), ("cal_from", ct.c_float)] + \
+        [("duty", ct.c_float * 3), ("sum", ct.c_float * 3), ("work", ct.c_float * 6), ("last_e", ct.c_float), ("cal_from", ct.c_float)] + \
         [(n, ct.c_uint32) for n in "tick cal_step cal_tick bad_angles bad_currents bad_sums".split()] + [("started", ct.c_uint8)]
 
 
@@ -124,6 +126,7 @@ class Motor:
         self.volts, self.v, self.absorbs = volts, volts, absorbs
         self.ia = self.ib = 0.                                 # winding currents in the two fixed directions
         self.duty, self.on = (0., 0., 0.), 0
+        self.duty_out = self.duty
         self.swapped, self.perfect = swapped, perfect
         k = 0. if perfect else sensor
         g = SENSE["gain_error_pct"]
@@ -161,6 +164,9 @@ class Motor:
         rnd = self.rng.standard_normal(4)
         order = (0, 2, 1) if self.swapped else (0, 1, 2)       # which winding each output of the board feeds
         for k in range(3):
+            if self.duty_out[k] > .92 and self.on:             # pause too short: the amplifier has not settled, so the reading is useless
+                self.i.current[k] = 3000
+                continue
             self.i.current[k] = min(4095, max(0, round(self.zero[k] + self.gain[k] * i[order[k]] / AMPS_PER_COUNT + self.noise_i * rnd[k])))
         self.i.supply = min(4095, max(0, round(self.v / VOLTS_PER_COUNT)))
         w = self.omega
@@ -171,6 +177,7 @@ class Motor:
         self.old_angle = self.sensor_angle()
         self.lib.host_step(ct.byref(self.s), ct.byref(self.i), ct.byref(self.o))
         new = tuple(self.o.duty), self.o.on
+        self.duty_out = new[0]
         if self.swapped:
             new = (new[0][0], new[0][2], new[0][1]), new[1]
         th = PP * self.theta
@@ -231,11 +238,14 @@ class Motor:
         while self.s.mode == 4 and n < 10 * HZ:
             self.step()
             n += 1
-        # The board counts its first turn from wherever it woke up: line the two scales up
+        self.line_up()
+        return self.s.mode == 0 and bool(self.s.cal.valid)
+
+    def line_up(self):
+        """The board counts its first turn from wherever it woke up: line its scale up with the real angle, and start the clock."""
         self.mount += TAU * round((self.s.position - self.truth()) / TAU)
         self.old_angle = self.sensor_angle()
         self.time, self.log = 0., []
-        return self.s.mode == 0 and bool(self.s.cal.valid)
 
     def torque_cmd(self, v):
         return self.lib.host_torque(ct.byref(self.s), v)
@@ -255,3 +265,26 @@ class Motor:
     def data(self):
         a = np.array(self.log)
         return dict(zip("t angle speed torque angle_seen speed_seen iq id volts mode speed_cmd position_ref torque_ref".split(), a.T))
+
+
+def ready(**k):
+    """A calibrated motor. The result is saved in sim/out and reused until the code or the model changes, because calibrating takes 10 s."""
+    m = Motor(**k)
+    sources = [*sorted((ROOT / "firmware/control").glob("*")), Path(__file__), ROOT / "sim/model/motor.xml", ROOT / "sim/results/magnetics.json", ROOT / "sim/results/losses.json", ROOT / "pcb/driver/sense.json"]
+    key = hashlib.sha1(b"".join(f.read_bytes() for f in sources) + repr(sorted(k.items())).encode()).hexdigest()[:16]
+    store = ROOT / "sim/out" / ("calibration-%s.pickle" % key)
+    if store.exists():
+        cal, m.d.qpos[0] = pickle.loads(store.read_bytes())
+        ct.memmove(ct.byref(m.s.cal), cal, ct.sizeof(m.s.cal))
+        m.old_angle = m.sensor_angle()
+        m.run(.005)
+        m.line_up()
+        return m
+    assert m.calibrate(), "calibration failed: " + FAULTS[m.s.fault]
+    part = store.with_suffix(".%d" % os.getpid())
+    part.write_bytes(pickle.dumps((bytes(m.s.cal), m.theta)))
+    try:
+        part.replace(store)
+    except OSError:                                            # another process has just saved the same result
+        part.unlink()
+    return m

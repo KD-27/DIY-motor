@@ -13,8 +13,7 @@ from unicorn import arm_const as reg
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sim"))
-from motor_sim import FAULTS, State  # noqa: E402
-from test_control import ready  # noqa: E402
+from motor_sim import FAULTS, State, ready  # noqa: E402
 
 GPIO = {"A": 0x48000000, "B": 0x48000400, "C": 0x48000800}
 RCC, FLASH, TIM1, SPI1, SPI3 = 0x40021000, 0x40022000, 0x40012C00, 0x40013000, 0x40003C00
