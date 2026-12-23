@@ -6,13 +6,13 @@ The last output of this project is a film of about 75 seconds, in the style of [
 
 | # | Scene | Recorded during | Status |
 |---|---|---|---|
-| 1 | Title: the motor turning slowly | Motor in FreeCAD | To record |
-| 2 | How we started: the specification, one figure at a time | Motor in FreeCAD | To record |
+| 1 | Title: the motor turning slowly | Motor in FreeCAD | Recorded: `film_motor.py` |
+| 2 | How we started: the specification, one figure at a time | Motor in FreeCAD | Recorded: `film_motor.py` |
 | 3 | The magnetic field as the rotor turns | Magnetic design | Recorded: `film_magnetics.py` |
 | 4 | Where the heat comes from | Magnetic design | Picture: [losses.png](../sim/results/losses.png) |
-| 5 | Exploded view with every part named | Motor in FreeCAD | To record |
-| 6 | Putting it together | Motor in FreeCAD | To record |
-| 7 | Close-ups: air gap, coils, encoder magnet | Motor in FreeCAD | To record |
+| 5 | Exploded view with every part named | Motor in FreeCAD | Recorded: `film_motor.py` |
+| 6 | Putting it together | Motor in FreeCAD | Recorded: `film_motor.py` |
+| 7 | Cut open: air gap, coils, bearings, encoder magnet | Motor in FreeCAD | Recorded: `film_motor.py` |
 | 8 | Schematic, copper layers, and the board turning | Driver and encoder board | To record |
 | 9 | Closed loop: torque, speed and position tests | Closed loop in simulation | To record |
 | 10 | Results, and the end card saying it is simulated, not built | Version 1 release | To record |

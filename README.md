@@ -5,6 +5,8 @@ A closed-loop brushless motor designed from scratch: the motor, its built-in enc
 > [!WARNING]
 > **Simulation project.** Nothing has been built, and the design is still in progress.
 
+![The motor cut open, showing its coils, bearings, encoder magnet and driver board](media/cutaway.png)
+
 - [Specification](SPEC.md)
 - [Roadmap and progress](ROADMAP.md)
 
@@ -12,6 +14,7 @@ A closed-loop brushless motor designed from scratch: the motor, its built-in enc
 |---|---|
 | `cad/` | FreeCAD motor design |
 | `pcb/` | KiCad driver and encoder board |
+| `media/` | Pictures and the film plan |
 | `sim/` | Magnetic (FEMM) and motion (MuJoCo) simulation |
 | `firmware/` | Motor control code |
 

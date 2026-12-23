@@ -9,7 +9,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 |---|---|---|---|---|
 | 0 | Specs agreed | Done | 2026-12-23 | 2026-12-23 |
 | 1 | Magnetic design | Done | 2026-12-23 | 2026-12-23 |
-| 2 | Motor in FreeCAD | Not started | | |
+| 2 | Motor in FreeCAD | In progress | 2026-12-23 | |
 | 3 | Driver and encoder board | Not started | | |
 | 4 | Control firmware | Not started | | |
 | 5 | Closed loop in simulation | Not started | | |
@@ -25,4 +25,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## Log
 
-- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation. Specification approved. Milestone 0 finished. Checked losses and heat: 0.33 Nm continuous without a heatsink, 0.52 Nm on a metal mount. Milestone 1 finished. Planned the film and recorded its first clip.
+- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation. Specification approved. Milestone 0 finished. Checked losses and heat: 0.33 Nm continuous without a heatsink, 0.52 Nm on a metal mount. Milestone 1 finished. Planned the film and recorded its first clip. Milestone 2 started: modelled every part in FreeCAD and checked that they fit, and recorded five more film scenes.
