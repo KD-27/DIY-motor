@@ -67,7 +67,7 @@ def layer(job):
 def turning(job):
     i, x, z = job
     f = TMP / f"spin{i:03d}.png"
-    kicad("pcb", "render", "-w", 1600, "--height", 1080, "--side", "top", "--perspective", "--zoom", "0.92", "--quality", "high",
+    kicad("pcb", "render", "-w", 2400, "--height", 1620, "--side", "top", "--perspective", "--zoom", "0.92", "--quality", "basic",      # "high" takes 6 times longer
           "--background", "transparent", "--rotate", f"{x:.2f},0,{z:.2f}", "-o", f, BOARD)
     return f
 
@@ -81,7 +81,7 @@ def main(test=False):
     for i in pick:
         t = (i - n[0] - n[1]) / (n[2] - 1)
         if t >= 0:
-            spin[i] = (i, -38 + 218 * ease((t - .38) / .30), 25 * t - 12)
+            spin[i] = (i, -38 + 218 * ease((t - .38) / .30), 25 * t + 168)
     with ThreadPoolExecutor(3) as ex:
         sch = ex.submit(schematic)
         copper = list(ex.map(layer, LAYERS))
@@ -113,7 +113,7 @@ def main(test=False):
             heading(d, "Six layers of copper", "Three whole sheets carry the supply and ground")
         else:
             t = (i - n[0] - n[1]) / (n[2] - 1)
-            p = Image.open(shots[i])
+            p = Image.open(shots[i]).resize((1600, 1080), Image.LANCZOS)      # drawn larger for smooth edges
             im.paste(p, (W // 2 - p.width // 2 + 300, 30), p)
             back = t > .52
             a = ease((t - .55) / .1) if back else 1 - ease((t - .42) / .08)
