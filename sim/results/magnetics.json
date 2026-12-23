@@ -1,0 +1,99 @@
+{
+  "parameters": {
+    "slots": 12,
+    "poles": 14,
+    "stack": 15.0,
+    "r_bore": 8.0,
+    "r_slot": 12.5,
+    "r_stator": 24.3,
+    "tooth_w": 5.0,
+    "tip_h": 1.0,
+    "tip_slope": 0.9,
+    "slot_open": 2.5,
+    "r_mag_in": 25.0,
+    "r_mag_out": 27.5,
+    "r_rotor": 30.0,
+    "pole_arc": 0.85,
+    "Br": 1.21,
+    "mu_r": 1.05,
+    "turns": 15,
+    "fill": 0.4
+  },
+  "winding": [
+    "A+",
+    "C+",
+    "C-",
+    "B-",
+    "B+",
+    "A+",
+    "A-",
+    "C-",
+    "C+",
+    "B+",
+    "B-",
+    "A-"
+  ],
+  "flux_linkage_mWb": 6.231960940681525,
+  "phase_flux_spread_pct": 0.055715182431892614,
+  "phase_angles_deg": [
+    15.014678950424663,
+    -105.00943989608047,
+    135.00927683698413
+  ],
+  "no_load_rpm_24V": 3033.1873331386482,
+  "torque_formula_5A": 0.3271779493857801,
+  "torque_fem_5A": 0.3271207364214002,
+  "ripple_pk_pk_pct_5A": 1.3282654794871536,
+  "cogging_pk_pk_mNm": 2.363913784929666,
+  "half_slot_area_mm2": 22.39233312798944,
+  "wire_copper_mm2": 0.5971288834130518,
+  "phase_resistance_80C_ohm": 0.10757419344114177,
+  "torque_curve": [
+    {
+      "amps_peak": 2,
+      "torque_Nm": 0.13087454139836505,
+      "copper_loss_W": 0.6454451606468506,
+      "current_density_Arms_mm2": 2.368355645919813
+    },
+    {
+      "amps_peak": 5,
+      "torque_Nm": 0.32705803810196316,
+      "copper_loss_W": 4.034032254042817,
+      "current_density_Arms_mm2": 5.920889114799532
+    },
+    {
+      "amps_peak": 8,
+      "torque_Nm": 0.5223162521184886,
+      "copper_loss_W": 10.32712257034961,
+      "current_density_Arms_mm2": 9.473422583679252
+    },
+    {
+      "amps_peak": 12,
+      "torque_Nm": 0.7804067646493728,
+      "copper_loss_W": 23.236025783286625,
+      "current_density_Arms_mm2": 14.210133875518876
+    },
+    {
+      "amps_peak": 16,
+      "torque_Nm": 1.0349208256461642,
+      "copper_loss_W": 41.30849028139844,
+      "current_density_Arms_mm2": 18.946845167358504
+    },
+    {
+      "amps_peak": 24,
+      "torque_Nm": 1.5315548986354648,
+      "copper_loss_W": 92.9441031331465,
+      "current_density_Arms_mm2": 28.420267751037752
+    }
+  ],
+  "B_no_load": {
+    "B_tooth": 1.4987427618058546,
+    "B_stator_yoke": 0.932151963865405,
+    "B_rotor_yoke": 1.9143158643193963
+  },
+  "B_at_8A": {
+    "B_tooth": 1.5193808077961701,
+    "B_stator_yoke": 0.9559077318041124,
+    "B_rotor_yoke": 1.9379917971218104
+  }
+}
