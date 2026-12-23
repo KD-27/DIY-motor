@@ -1,0 +1,27 @@
+# Roadmap and progress
+
+We work through the milestones in order, without fixed deadlines. This page records when each one really started and finished.
+
+- **What each milestone needs:** [SPEC.md](SPEC.md#milestones)
+- **Tasks:** [open issues](https://github.com/KD-27/DIY-motor/issues), grouped by [milestone](https://github.com/KD-27/DIY-motor/milestones)
+
+| # | Milestone | Status | Started | Finished |
+|---|---|---|---|---|
+| 0 | Specs agreed | Waiting for approval | 2026-12-23 | |
+| 1 | Magnetic design | In progress | 2026-12-23 | |
+| 2 | Motor in FreeCAD | Not started | | |
+| 3 | Driver and encoder board | Not started | | |
+| 4 | Control firmware | Not started | | |
+| 5 | Closed loop in simulation | Not started | | |
+| 6 | Version 1 release | Not started | | |
+
+## How we work
+
+1. Pick the next open issue in the current milestone.
+2. Do the work on its own branch and open a pull request that closes the issue.
+3. Check it against the issue's "Done when" line before merging.
+4. When a milestone's issues are all closed, fill in its dates here and add a line to the log.
+
+## Log
+
+- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed.
