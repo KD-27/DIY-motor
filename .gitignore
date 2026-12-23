@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
+~*.lck
+*.lck
+# FreeCAD
+*.FCStd1
+*.FCBak
+# FEMM solutions
+*.ans
+# Firmware builds
+build/
+.pio/
