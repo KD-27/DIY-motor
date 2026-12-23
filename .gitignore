@@ -29,3 +29,7 @@ Thumbs.db
 # Generated files
 pcb/*/out/
 sim/out/
+
+# Video clips (kept on this computer; the scripts in media/ remake them)
+media/footage/
+media/*.mp4

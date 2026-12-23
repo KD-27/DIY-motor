@@ -34,7 +34,6 @@ Currents are peak values per phase. All numbers are in [magnetics.json](results/
 
 ### Limits
 
-- Steel losses and temperatures are not checked yet, so 8 A is not proven as a continuous current ([issue 3](https://github.com/KD-27/DIY-motor/issues/3)).
 - 2D simulation leaves out flux lost at the ends of the motor, so the real torque would be a little lower.
 - Cogging is small enough that mesh error of about 0.4 mNm matters.
 
@@ -45,3 +44,35 @@ Needs Windows, [FEMM 4.2](https://www.femm.info) and Python with `numpy`, `matpl
 ```powershell
 python sim/motor_fem.py
 ```
+
+## Losses and heat
+
+`motor_losses.py` turns the changing magnetic field into heat, then works out temperatures with a simple heat network.
+
+![Heat sources, and continuous torque against speed](results/losses.png)
+
+**The motor meets its target:** it can run at 5 A (0.33 Nm) continuously with no heatsink. For 8 A (0.52 Nm) it must be mounted on metal.
+
+| At 2000 rpm, 25 °C room | 5 A | 8 A |
+|---|---|---|
+| Torque | 0.33 Nm | 0.52 Nm |
+| Power at the shaft | 64 W | 104 W |
+| Total heat | 8.3 W | 15.7 W |
+| Efficiency, motor only | 89% | 87% |
+| Winding, standing alone | 87 °C | 174 °C, too hot |
+| Winding, on a 100 × 100 mm aluminium plate | 57 °C | 94 °C |
+
+Limits used: 120 °C for the winding and 80 °C for the magnets. Top speed on 24 V is about 2880 rpm with no load, 2750 rpm at 5 A and 2660 rpm at 8 A, keeping 5% of the voltage in reserve.
+
+**Check with worse cooling:** with half the assumed cooling, the winding reaches 107 °C at 5 A, still inside its limit.
+
+**For the driver board:** the DRV8316 driver chip considered so far would give off about 1.8 W at 5 A and 4.6 W at 8 A in its transistors alone, using its 95 mΩ rating. That is a lot for one small chip at 8 A, so separate transistors should be compared.
+
+### Limits
+
+- Cooling and contact figures are typical values, not measurements. Heat from the driver board is not included.
+- Core steel is NO20-13, using the maker's maximum loss of 13 W/kg at 1.0 T and 400 Hz, plus 50% for cutting and stacking.
+- Magnet and rotor ring losses assume currents flow freely, which should overstate them.
+- Bearing friction, air drag and extra copper loss at high frequency are left out.
+
+Sources: [thyssenkrupp powercore 020-130Y320](https://www.thyssenkrupp-steel.com/media/content_1/publikationen/produktinformationen/powercore_no/thyssenkrupp_powercore_020-130y320_product_information_steel_en.pdf), [TI DRV8316](https://www.ti.com/product/DRV8316).

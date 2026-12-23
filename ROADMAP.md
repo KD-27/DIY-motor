@@ -8,7 +8,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 | # | Milestone | Status | Started | Finished |
 |---|---|---|---|---|
 | 0 | Specs agreed | Done | 2026-12-23 | 2026-12-23 |
-| 1 | Magnetic design | In progress | 2026-12-23 | |
+| 1 | Magnetic design | Done | 2026-12-23 | 2026-12-23 |
 | 2 | Motor in FreeCAD | Not started | | |
 | 3 | Driver and encoder board | Not started | | |
 | 4 | Control firmware | Not started | | |
@@ -20,8 +20,9 @@ We work through the milestones in order, without fixed deadlines. This page reco
 1. Pick the next open issue in the current milestone.
 2. Do the work on its own branch and open a pull request that closes the issue.
 3. Check it against the issue's "Done when" line before merging.
-4. When a milestone's issues are all closed, fill in its dates here and add a line to the log.
+4. Record pictures or a clip of each stage for the [film](media/README.md).
+5. When a milestone's issues are all closed, fill in its dates here and add a line to the log.
 
 ## Log
 
-- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation. Specification approved. Milestone 0 finished.
+- **2026-12-23:** Project started. Motor type, size, voltage and purpose agreed. Designed the core, magnets and winding: 0.33 Nm at 5 A and 0.52 Nm at 8 A in simulation. Specification approved. Milestone 0 finished. Checked losses and heat: 0.33 Nm continuous without a heatsink, 0.52 Nm on a metal mount. Milestone 1 finished. Planned the film and recorded its first clip.
