@@ -13,6 +13,10 @@ int command_receive(motor_t *m, const uint8_t data[8], uint8_t length)
     case MODE_SPEED: return motor_speed(m, v.f);
     case MODE_POSITION: return motor_position(m, v.f);
     case MODE_CALIBRATE: if (m->mode != MODE_OFF) return 0; motor_calibrate(m); return 1;
+    case COMMAND_INERTIA:                         /* from half the bare rotor to 100 times it */
+        if (m->mode != MODE_OFF || v.f < 5e-5f || v.f > 1e-2f) return 0;
+        m->inertia = v.f;
+        return 1;
     }
     return 0;
 }

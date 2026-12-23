@@ -215,6 +215,9 @@ def test_commands():
     assert command(m, 2, 40.) and m.s.mode == 2 and abs(m.s.speed_ref - 40) < 1e-6
     assert not command(m, 2, float("nan")) and not command(m, 2, float("inf")) and not command(m, 9, 1.) and not command(m, 2, 1., 5)
     assert not command(m, 4), "must not calibrate while running"
+    assert not command(m, 10, 2e-4), "must not change the inertia while running"
+    assert command(m, 0) and command(m, 10, 2e-4) and abs(m.s.inertia - 2e-4) < 1e-9 and not command(m, 10, 1.)
+    assert command(m, 10, 1.04e-4) and command(m, 2, 40.)
     m.run(.2)
     b = (ct.c_uint8 * 8)()
     m.lib.host_status(ct.byref(m.s), b)
