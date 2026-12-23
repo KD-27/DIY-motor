@@ -1,13 +1,18 @@
-# DIY motor
+# DIY Motor
 
-A closed-loop motor built from scratch: the motor, a built-in encoder, and its own driver board.
+A closed-loop brushless motor designed from scratch: the motor, its built-in encoder, its driver board and its control software.
 
-**Status:** requirements agreed ([docs/requirements.md](docs/requirements.md)); magnetic design in progress. This is a simulation-only project.
+> [!WARNING]
+> **Simulation project.** Nothing has been built, and the design is still in progress.
+
+- [Specification](SPEC.md)
+- [Roadmap and progress](ROADMAP.md)
 
 | Folder | Contents |
-| --- | --- |
-| `docs/` | Decisions, requirements and calculations |
-| `cad/` | FreeCAD models and print files |
-| `electronics/` | KiCad driver and encoder boards |
-| `simulation/` | Magnetic (FEMM) and control (MuJoCo) models |
+|---|---|
+| `cad/` | FreeCAD motor design |
+| `pcb/` | KiCad driver and encoder board |
+| `sim/` | Magnetic (FEMM) and motion (MuJoCo) simulation |
 | `firmware/` | Motor control code |
+
+Code is under the [MIT licence](LICENSE). Hardware is under [CERN-OHL-P-2.0](cad/LICENSE).
