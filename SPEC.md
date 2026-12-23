@@ -27,8 +27,8 @@ One round board on the back of the motor.
 
 | Item | Specification |
 |---|---|
-| Encoder | 14-bit magnetic sensor facing a magnet on the shaft end (candidate: AS5047P) |
-| Processor | STM32G4 |
+| Encoder | 14-bit magnetic sensor facing a magnet on the shaft end (AS5047P) |
+| Processor | STM32G431 |
 | Power stage | Three-phase driver with current sensing, 24 V, 8 A peak* |
 | Control | Closed-loop torque, speed and position (field-oriented control) |
 
