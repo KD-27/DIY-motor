@@ -46,7 +46,7 @@
  },
  "crystal_gm_mA_per_V": {
   "limit": 1.5,
-  "chosen_12MHz_10pF": 0.26,
+  "chosen_12MHz_12pF": 0.66,
   "rejected_16MHz_18pF": 1.5
  },
  "encoder_field_mT": {

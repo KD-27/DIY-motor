@@ -25,7 +25,7 @@ BG, INK, GREY, COPPER = "#f4f0ea", "#222222", "#8a857c", "#b06834"
 EXPLODE = dict(Cover_screws=-122, Cover=-108, Board_screws=-98, Board=-85, Encoder_chip=-85, Encoder_magnet=-60,
                Encoder_magnet_holder=-52, Clip=-44, Bearing_back=-36, Spring_washer=-27, Base=0, Core=42,
                Insulation=42, Coils=42, Bearing_front=66, Magnets_N=92, Magnets_S=92, Rotor_ring=118, Bell=140,
-               Shaft=205, Supply_wire_ends=-104, Wire_screws=-98)
+               Shaft=205, Thermal_pads=-106, Supply_wire_ends=-104, Wire_screws=-98)
 BOARD = dict(pcb="#1f5c3a", chips="#232427", tan="#a8835f", cans="#b9bbbd", white="#e9e4da", metal="#c9cbcd")     # its parts, by colour
 LABELS = [  # part, name, note, above the motor?
     ("Cover", "Cover", "also the mounting face", False),
@@ -217,7 +217,7 @@ def swap(st, t):
     """A burnt board comes off without soldering."""
     k = [ease((t - a) / .16) for a, *_ in SWAP]
     back = 1 - k[3]
-    ex = dict(Cover_screws=-118 * k[0], Cover=-92 * k[0], Board_screws=-85 * k[1] * back, Wire_screws=-85 * k[1] * back,
+    ex = dict(Cover_screws=-118 * k[0], Cover=-92 * k[0], Thermal_pads=-92 * k[0], Board_screws=-85 * k[1] * back, Wire_screws=-85 * k[1] * back,
               Supply_wire_ends=-68 * k[1] * back, Board=-46 * k[2] * back)
     im = st.shot(-90 - 14 * t, -34, 420, look=(0, 0, -28), up=(1, 0, 0), explode=ex, shift=(.13, 0))
     d = ImageDraw.Draw(im)

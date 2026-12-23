@@ -1,0 +1,19 @@
+{
+ "gain_error_pct": {
+  "A": 1.31,
+  "B": 0.42,
+  "C": 0.53
+ },
+ "reads_other_phase_pct": {
+  "B reads A": -0.08,
+  "C reads A": -0.13,
+  "A reads B": -0.02,
+  "C reads B": -0.02,
+  "A reads C": 0.21,
+  "B reads C": -0.0
+ },
+ "worst_error_A_at_8A": 0.14,
+ "shortest_measuring_window_us": 3.5,
+ "quiet_time_before_sample_us": 1.6,
+ "needed_us": 0.9
+}

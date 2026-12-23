@@ -4,6 +4,8 @@
 2. Those fields give the losses at any speed.
 3. A simple heat network gives temperatures and the continuous current.
 
+The driver board's heat (pcb/driver/heat.py) also leaves through the motor's base, so it is included.
+
 Run motor_fem.py first, then:  python sim/motor_losses.py
 Writes sim/results/losses.json and losses.png.  --heat reuses the saved fields.
 """
@@ -153,7 +155,21 @@ def r_rotor(rpm):
     return 1 / ((10 + 20 * min(1, rpm / 2000)) * 7.5e-3)   # still air 10, up to 30 W/m2K spinning
 
 
-def temps(amps, rpm, r_mount, R80, loss):
+def board_heat():
+    """Heat of the driver board (W) against current and speed."""
+    sys.path.insert(0, str(OUT.parent.parent / "pcb" / "driver"))
+    from heat import powers
+    i, rpm = np.arange(0, 17, 1.0), np.arange(0, 3500, 500.0)
+    w = np.array([[sum(powers(a, n).values()) for n in rpm] for a in i])
+
+    def at(a, n):
+        k = min(int(n // 500), len(rpm) - 2)
+        f = n / 500 - k
+        return float(np.interp(a, i, w[:, k]) * (1 - f) + np.interp(a, i, w[:, k + 1]) * f)
+    return at
+
+
+def temps(amps, rpm, r_mount, R80, loss, board):
     """Winding, core, base and rotor temperature."""
     g = lambda r: 1 / r
     G = np.zeros((4, 4))
@@ -166,7 +182,7 @@ def temps(amps, rpm, r_mount, R80, loss):
     # copper loss rises with winding temperature: P = P80 * (1 + a (T - 80)), written from a 20 C base
     p20 = 1.5 * amps ** 2 * R80 / (1 + a * 60)
     G[0, 0] -= p20 * a
-    q = np.array([p20 * (1 + a * (AMBIENT - 20)), steel, 0, rotor])
+    q = np.array([p20 * (1 + a * (AMBIENT - 20)), steel, board(amps, rpm), rotor])
     if np.linalg.eigvalsh(G).min() <= 0:
         return np.full(4, np.inf)                          # thermal runaway
     return AMBIENT + np.linalg.solve(G, q)
@@ -198,10 +214,12 @@ def main():
         v = a + (b - a) * (i / AMPS) ** 2
         return float(v[0]), float(v[1] + v[2])
 
+    board = board_heat()
+
     def cont(rpm, rm):
         best = 0.0
         for i in np.arange(0.1, 16, 0.05):
-            t = temps(i, rpm, rm, R80, loss)
+            t = temps(i, rpm, rm, R80, loss, board)
             if t[0] > T_WIND or t[3] > T_MAG or rpm > max_rpm(i):
                 break
             best = float(i)
@@ -214,9 +232,9 @@ def main():
         cu, out = 1.5 * i * i * R80, kt * i * rpm / 60 * 2 * math.pi
         shaft = out - s - m - r
         points.append(dict(amps_peak=i, rpm=rpm, torque_Nm=kt * i, shaft_power_W=shaft, copper_W=cu,
-                           steel_W=s, magnets_W=m, rotor_ring_W=r, efficiency_pct=100 * shaft / (out + cu),
+                           steel_W=s, magnets_W=m, rotor_ring_W=r, board_W=board(i, rpm), efficiency_pct=100 * shaft / (out + cu),
                            temps_C={k: dict(zip(("winding", "core", "base", "rotor"),
-                                                map(float, temps(i, rpm, rm, R80, loss))))
+                                                map(float, temps(i, rpm, rm, R80, loss, board))))
                                     for k, rm in MOUNTS.items()}))
     speeds = [0, 500, 1000, 1500, 2000, 2500]
     curve = {k: [cont(r, rm) for r in speeds] for k, rm in MOUNTS.items()}
@@ -235,7 +253,7 @@ def main():
     names = [f"{p['amps_peak']} A\n{p['rpm']} rpm" for p in points]
     base = np.zeros(len(points))
     for key, lab in (("copper_W", "Copper"), ("steel_W", "Core steel"), ("magnets_W", "Magnets"),
-                     ("rotor_ring_W", "Rotor ring")):
+                     ("rotor_ring_W", "Rotor ring"), ("board_W", "Driver board")):
         v = np.array([p[key] for p in points])
         ax[0].bar(names, v, 0.6, bottom=base, label=lab)
         base += v

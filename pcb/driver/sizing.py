@@ -82,7 +82,7 @@ def gm(f, esr, cl, c0=5e-12):
     return round(4 * esr * (2 * math.pi * f) ** 2 * (c0 + cl) ** 2 * 1e3, 2)
 
 
-out["crystal_gm_mA_per_V"] = dict(limit=1.5, chosen_12MHz_10pF=gm(12e6, 50, 10e-12), rejected_16MHz_18pF=gm(16e6, 70, 18e-12))
+out["crystal_gm_mA_per_V"] = dict(limit=1.5, chosen_12MHz_12pF=gm(12e6, 100, 12e-12), rejected_16MHz_18pF=gm(16e6, 70, 18e-12))
 
 # --- Encoder magnet: 6 x 2.5 mm, magnetised across, chip face 1 mm away, sensor just under the chip's face
 def bz(gap, br, rad=3e-3, h=2.5e-3, r=1.1e-3):

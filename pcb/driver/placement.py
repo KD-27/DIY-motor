@@ -42,7 +42,7 @@ CLASSES = {                # name: track, clearance, via, drill, nets
     "Power": (.25, .13, .6, .3, ["/VBUS", "/3V3", "/SW"]),
 }
 B = "B"
-PLACE, ZONES, VIAS, KEEP, TRACKS, LATE, MORE = {}, [], [], [], [], [], []
+PLACE, ZONES, VIAS, KEEP, TRACKS, LATE, MORE, LINKS = {}, [], [], [], [], [], [], []
 ZONES += [("GND", "F", None), ("GND", "1", None), ("3V3", "2", None), ("VBUS", "3", None, 0, True), ("GND", "4", None), ("GND", "B", None)]
 
 for i, a in enumerate((0, 90, 180, 270)):
@@ -77,6 +77,9 @@ for k, (p, (th, hole, m, vq, caps)) in enumerate(PHASE.items()):
     ZONES.append(("PH_" + p, "B", [at(*q) for q in ((-3.9, vq - .75), (.35, vq - .75), (.35, vq + .95), (3.9, vq + .95), (3.9, hole + 1.7), (-3.9, hole + 1.7))], 2, True))
     area("SP" + p, "B", -3.9, vc + .75, -.3, vq - 1.0)
     area("VBUS", "B", .15, vc + .75, 8.4, vq + .3, 1)
+    # each - sense line starts on its resistor's own pad, not in the ground copper beside it (checked by sense.py)
+    LATE.append(("GND", "B", [at(-2.05 + u, vc - 1.46 + v) for u, v in ((-1.3, -.95), (1.3, -.95), (1.3, .95), (-1.3, .95))], 3, True))
+    LINKS.append(("NT%d.1" % (k + 1), "R%d.2" % (n + 1)))
     # heat and current into the inner copper
     VIAS += [("VBUS", *at(u, vq - 2.02), .5, .25) for u in (.5, 1.2, 1.9, 2.6, 3.3, 4.0, 4.7, 5.4, 6.8, 7.5, 8.2)]
     VIAS += [("VBUS", *at(u, vq - 1.2), .5, .25) for u in (4.7, 5.4, 6.1)]
@@ -149,7 +152,7 @@ PLACE["D3"], PLACE["R10"], PLACE["D4"], PLACE["R11"] = (-3.7, 15.0, 0, B), (-6.4
 PLACE["TH1"] = (1.4, -15.6, 0, B)
 PLACE["J7"] = (-10.9, -13.9, 135)
 
-LATE += [("GND", "B", [(3.9, 5.4), (4.9, 5.4), (4.9, 6.4), (3.9, 6.4)], 3, True)]      # closes a thin gap beside R201
+LATE += [("GND", "B", [(3.9, 5.4), (4.9, 5.4), (4.9, 6.4), (3.9, 6.4)], 4, True)]      # closes a thin gap beside R201
 SHOW = set()
 SEVERITY = {"silk_edge_clearance": "ignore", "silk_over_copper": "ignore", "silk_overlap": "ignore"}    # printing only
 TEXT = [("+", *local(21.2, -3.4), 1.4, "B"), ("-", *local(18.4, -7.9), 1.4, "B"), ("DIY Motor rev 1", 4.6, 17.6, .9, "B")]

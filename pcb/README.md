@@ -2,7 +2,7 @@
 
 One round board on the back of the motor. It measures the shaft angle, runs the control software and drives the three phases.
 
-**Status:** schematic and layout done. The design review and heat check are next.
+**Status:** finished, reviewed, and exported for manufacturing. Not built.
 
 | Folder | What it holds |
 |---|---|

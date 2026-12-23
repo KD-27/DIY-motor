@@ -51,28 +51,33 @@ def dump():
         json.dump(out, f)
 
 
-def main():
-    import cv2
-    import numpy as np
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.linalg import spsolve
-    subprocess.run([KICAD, os.path.abspath(__file__), "dump"], check=True, stderr=subprocess.DEVNULL)
-    with open(TMP) as f:
-        D = json.load(f)
-    N = int(54 / STEP)
-    q = lambda p: np.round((np.array(p) + 27) / STEP * 16 - 8).astype(np.int32)
+class Copper:
+    """The board's copper as a net of small resistors."""
 
-    def fill(p, holes=()):
-        m = np.zeros((N, N), np.uint8)
-        cv2.fillPoly(m, [q(p)] + [q(h) for h in holes], 1, cv2.LINE_8, 4)
+    def __init__(self):
+        import numpy as np
+        os.makedirs(os.path.dirname(TMP), exist_ok=True)
+        subprocess.run([KICAD, os.path.abspath(__file__), "dump"], check=True, stderr=subprocess.DEVNULL)
+        with open(TMP) as f:
+            self.D = json.load(f)
+        self.N = int(54 / STEP)
+        self.q = lambda p: np.round((np.array(p) + 27) / STEP * 16 - 8).astype(np.int32)
+
+    def fill(self, p, holes=()):
+        import cv2
+        import numpy as np
+        m = np.zeros((self.N, self.N), np.uint8)
+        cv2.fillPoly(m, [self.q(p)] + [self.q(h) for h in holes], 1, cv2.LINE_8, 4)
         return m.astype(bool)
 
-    def path(net, start, end):
-        """Resistance between two groups of pads (ohm)."""
+    def mesh(self, net):
+        """Copper cells of one net and the conductances between them."""
+        import numpy as np
+        N, D = self.N, self.D
         cu = np.zeros((6, N, N), bool)
         for n, k, p, h in D["shapes"]:
             if k == net:
-                cu[n] |= fill(p, h)
+                cu[n] |= self.fill(p, h)
         idx = np.full(cu.shape, -1)
         idx[cu] = np.arange(cu.sum())
         I, J, G = [], [], []
@@ -90,21 +95,39 @@ def main():
                     r = 1.72e-5 * WARM * (DEPTH[n + 1] - DEPTH[n]) / (np.pi * d * PLATING)
                     a, b = idx[n, j - 1:j + 2, i - 1:i + 2].ravel(), idx[n + 1, j - 1:j + 2, i - 1:i + 2].ravel()
                     link(a, b, 1 / r / 9)
-        I, J, G = np.concatenate(I), np.concatenate(J), np.concatenate(G)
-        size = int(cu.sum())
+        return idx, np.concatenate(I), np.concatenate(J), np.concatenate(G), int(cu.sum())
+
+    def cells(self, idx, name):
+        """Cells under one pad."""
+        import numpy as np
+        k = np.concatenate([idx[n][self.fill(p)] for n, p in self.D["pads"].get(name, [])])
+        return k[k >= 0]
+
+    def solve(self, m, held):
+        """Voltages when groups of pads are held at given voltages, and the current out of the first group."""
+        import numpy as np
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.linalg import spsolve
+        idx, I, J, G, size = m
         fixed = np.full(size, np.nan)
-        for group, v in ((start, 1.), (end, 0.)):
+        for group, v in held:
             for name in group:
-                for n, p in D["pads"].get(name, []):
-                    k = idx[n][fill(p)]
-                    fixed[k[k >= 0]] = v
+                fixed[self.cells(idx, name)] = v
         A = coo_matrix((np.concatenate([-G, -G, G, G]), (np.concatenate([I, J, I, J]), np.concatenate([J, I, I, J]))), shape=(size, size)).tocsr()
         A = A + coo_matrix((np.full(size, 1e-6), (range(size), range(size))), shape=(size, size)).tocsr()
         free = np.isnan(fixed)
         v = fixed.copy()
         v[free] = spsolve(A[free][:, free], -A[free][:, ~free] @ fixed[~free])
-        amps = (G * np.abs(v[I] - v[J]))[(v[I] == 1) != (v[J] == 1)].sum()
-        return 1 / amps
+        amps = (G * np.abs(v[I] - v[J]))[(v[I] == held[0][1]) != (v[J] == held[0][1])].sum()
+        return v, amps
+
+
+def main():
+    c = Copper()
+
+    def path(net, start, end):
+        """Resistance between two groups of pads (ohm)."""
+        return 1 / c.solve(c.mesh(net), ((start, 1.), (end, 0.)))[1]
 
     rows = []
     rms, dc = 8 / 2 ** .5, 5.0                       # peak torque: 8 A peak in each wire, 5 A from the supply (sizing.py)
